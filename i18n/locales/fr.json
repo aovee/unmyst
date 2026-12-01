@@ -38,7 +38,19 @@
     "logout": "Se déconnecter"
   },
   "notifications": {
-    "title": "Notifications"
+    "title": "Notifications",
+    "empty": "Rien à signaler pour l'instant.",
+    "new": "Nouveau",
+    "unread": "{n} non lue | {n} non lues",
+    "daysAgo": "il y a {n} jour | il y a {n} jours",
+    "kinds": {
+      "chargeSoon": "{service} sera prélevé de {amount} {when}.",
+      "trialConverts": "{service} : l'essai gratuit se termine le {date}, puis {amount} sont prélevés automatiquement.",
+      "trialEnds": "{service} : l'essai gratuit se termine le {date}. Il ne se renouvelle pas tout seul.",
+      "renewalSoon": "{service} se renouvelle le {date} pour {amount}.",
+      "resuming": "{service} reprend ses prélèvements le {date}.",
+      "priceChange": "{service} est passé de {from} à {to} le {date}."
+    }
   },
   "logoAttribution": {
     "text": "Logos fournis par {link}"
@@ -113,7 +125,8 @@
       "calculations": "Calculs",
       "signIn": "Se connecter",
       "createAccount": "Créer un compte",
-      "faq": "Questions"
+      "faq": "Questions",
+      "openDashboard": "Ouvrir le tableau de bord"
     },
     "footer": {
       "version": "unmyst {version} · {date}",
@@ -649,6 +662,32 @@
     "closing": {
       "title": "Ajouter un premier abonnement prend une minute.",
       "signInPrompt": "Vous avez déjà un compte ?"
+    }
+  },
+  "forecast": {
+    "intro": "Ce que coûteront vos abonnements sur les 12 prochains mois, aux prix actuels.",
+    "empty": "Ajoutez un abonnement pour voir les prévisions.",
+    "summary": {
+      "total": "12 prochains mois",
+      "totalCaption": "prélèvements réels, votre part",
+      "average": "Moyenne par mois",
+      "averageCaption": "sur les 12 mois",
+      "peak": "Mois le plus élevé",
+      "low": "Mois le plus bas"
+    },
+    "cumulative": {
+      "title": "Total cumulé",
+      "description": "{amount} à la fin des 12 mois",
+      "series": "Total cumulé"
+    },
+    "cycles": {
+      "title": "Par cycle de facturation",
+      "description": "Coût annuel, réparti selon la fréquence de facturation",
+      "plans": "{n} abonnement | {n} abonnements"
+    },
+    "bySubscription": {
+      "title": "Coût par abonnement",
+      "description": "Ce que chaque abonnement sera prélevé sur les 12 prochains mois"
     }
   }
 }

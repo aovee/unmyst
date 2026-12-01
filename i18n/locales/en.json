@@ -38,7 +38,19 @@
     "logout": "Log out"
   },
   "notifications": {
-    "title": "Notifications"
+    "title": "Notifications",
+    "empty": "Nothing to report right now.",
+    "new": "New",
+    "unread": "{n} unread | {n} unread",
+    "daysAgo": "{n} day ago | {n} days ago",
+    "kinds": {
+      "chargeSoon": "{service} will be charged {amount} {when}.",
+      "trialConverts": "{service}: the free trial ends {date}, then {amount} is charged automatically.",
+      "trialEnds": "{service}: the free trial ends {date}. It won't renew on its own.",
+      "renewalSoon": "{service} renews on {date} for {amount}.",
+      "resuming": "{service} starts billing again on {date}.",
+      "priceChange": "{service} went from {from} to {to} on {date}."
+    }
   },
   "logoAttribution": {
     "text": "Logos provided by {link}"
@@ -113,7 +125,8 @@
       "calculations": "Calculations",
       "signIn": "Sign in",
       "createAccount": "Create an account",
-      "faq": "Questions"
+      "faq": "Questions",
+      "openDashboard": "Open the dashboard"
     },
     "footer": {
       "version": "unmyst {version} · {date}",
@@ -649,6 +662,32 @@
     "closing": {
       "title": "Adding a first subscription takes a minute.",
       "signInPrompt": "Already have an account?"
+    }
+  },
+  "forecast": {
+    "intro": "What your subscriptions will cost over the next 12 months, at current prices.",
+    "empty": "Add a subscription to see a forecast.",
+    "summary": {
+      "total": "Next 12 months",
+      "totalCaption": "real charges, your share",
+      "average": "Monthly average",
+      "averageCaption": "over the 12 months",
+      "peak": "Highest month",
+      "low": "Lowest month"
+    },
+    "cumulative": {
+      "title": "Running total",
+      "description": "{amount} by the end of the 12 months",
+      "series": "Running total"
+    },
+    "cycles": {
+      "title": "By billing cycle",
+      "description": "Yearly cost, split by how often plans bill",
+      "plans": "{n} plan | {n} plans"
+    },
+    "bySubscription": {
+      "title": "Cost per subscription",
+      "description": "What each plan will be charged over the next 12 months"
     }
   }
 }

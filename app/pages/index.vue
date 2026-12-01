@@ -2,6 +2,7 @@
 const { t } = useI18n()
 const locale = useLocale()
 const localePath = useLocalePath()
+const { loggedIn } = useUserSession()
 
 definePageMeta({ layout: 'front' })
 
@@ -181,6 +182,14 @@ const faq = computed(() =>
         </p>
         <div class="flex flex-wrap gap-2.5">
           <UButton
+            v-if="loggedIn"
+            :to="localePath('/dashboard')"
+            size="lg"
+            trailing-icon="i-lucide-arrow-right"
+            :label="$t('front.nav.openDashboard')"
+          />
+          <UButton
+            v-else
             :to="localePath('/signup')"
             size="lg"
             :label="$t('front.nav.createAccount')"
@@ -467,8 +476,8 @@ const faq = computed(() =>
       </UContainer>
     </section>
 
-    <!-- Closing -->
-    <section class="border-t border-default bg-muted/40">
+    <!-- Closing (only for visitors who aren't signed in) -->
+    <section v-if="!loggedIn" class="border-t border-default bg-muted/40">
       <UContainer
         class="flex flex-wrap items-center justify-between gap-6 py-14"
       >

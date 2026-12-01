@@ -3,12 +3,13 @@
 @import '@nuxt/ui';
 
 @theme static {
-  --font-sans: 'DM Sans', ui-sans-serif, system-ui, sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono',
+  --font-sans: 'Geist', ui-sans-serif, system-ui, sans-serif;
+  --font-mono:
+    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono',
     'Courier New', monospace;
-  --font-title: 'Manrope';
+  --font-title: 'Public Sans', ui-sans-serif, system-ui, sans-serif;
   --font-numbers: 'Spline Sans Mono';
-  
+
   --color-unmyst-50: oklch(0.959 0.05 188.66); /* #ccfdf8 */
   --color-unmyst-100: oklch(0.918 0.11 188.3); /* #84fcf2 */
   --color-unmyst-200: oklch(0.846 0.121 188.53); /* #5ae6dc */
@@ -20,7 +21,7 @@
   --color-unmyst-800: oklch(0.322 0.046 188.5); /* #113b38 */
   --color-unmyst-900: oklch(0.23 0.034 188.51); /* #062220 */
   --color-unmyst-950: oklch(0.175 0.025 185.7); /* #031412 */
-  
+
   --color-ink-50: oklch(0.952 0.04 196.45);
   --color-ink-100: oklch(0.905 0.076 195.86);
   --color-ink-200: oklch(0.81 0.068 195.87);
@@ -53,7 +54,8 @@
   --vis-legend-spacing: 1rem;
 }
 
-:root, .light {
+:root,
+.light {
   --ui-bg-muted: var(--ui-color-neutral-100);
   --ui-bg-elevated: var(--ui-color-neutral-100);
   --ui-bg-accented: var(--ui-color-neutral-200);
@@ -61,7 +63,7 @@
   --ui-text-highlighted: var(--ui-color-neutral-950);
 }
 
-@media (min-width:448px) {
+@media (min-width: 448px) {
   :root {
     --ui-header-height: 100px;
   }
@@ -81,7 +83,7 @@
   .no-scrollbar::-webkit-scrollbar {
     display: none;
   }
-  
+
   /* Hide scrollbar for IE, Edge and Firefox */
   .no-scrollbar {
     -ms-overflow-style: none;

@@ -112,10 +112,10 @@ async function onDeleted() {
           class="min-w-56 flex-1"
           @update:model-value="onSearch"
         />
-        <UFormField :label="$t('subscriptions.table.cycle')" size="xs">
+        <UFormField :label="$t('subscriptions.table.cycle')">
           <USelect v-model="cycle" :items="cycleItems" class="w-40" />
         </UFormField>
-        <UFormField :label="$t('subscriptions.filterStatus')" size="xs">
+        <UFormField :label="$t('subscriptions.filterStatus')">
           <USelect v-model="status" :items="statusItems" class="w-40" />
         </UFormField>
         <SubscriptionAddDialog @saved="refresh">

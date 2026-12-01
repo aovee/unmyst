@@ -4,6 +4,7 @@ const { t } = useI18n()
 const route = useRoute()
 const localePath = useLocalePath()
 const { isNotificationsSlideoverOpen } = useDashboard()
+const { unread } = useNotifications()
 
 const links = computed(() => [
   {
@@ -98,6 +99,15 @@ onMounted(async () => {
         >
           <UIcon name="i-lucide-bell" class="size-4.5" />
           {{ $t('notifications.title') }}
+          <ClientOnly>
+            <span
+              v-if="unread.length"
+              class="ml-auto rounded-full bg-primary px-1.5 text-xs font-semibold text-inverted"
+              :aria-label="$t('notifications.unread', unread.length)"
+            >
+              {{ unread.length }}
+            </span>
+          </ClientOnly>
         </button>
       </nav>
 
@@ -135,6 +145,23 @@ onMounted(async () => {
           {{ $t('nav.add') }}
         </button>
       </SubscriptionAddDialog>
+      <button
+        type="button"
+        class="relative flex min-w-16 cursor-pointer flex-col items-center gap-0.5 text-[11px] text-muted"
+        @click="isNotificationsSlideoverOpen = true"
+      >
+        <UIcon name="i-lucide-bell" class="size-5.5" />
+        <ClientOnly>
+          <span
+            v-if="unread.length"
+            class="absolute -top-1 left-1/2 ml-1 rounded-full bg-primary px-1 text-[10px] font-semibold text-inverted"
+            :aria-label="$t('notifications.unread', unread.length)"
+          >
+            {{ unread.length }}
+          </span>
+        </ClientOnly>
+        {{ $t('notifications.title') }}
+      </button>
       <div class="flex min-w-16 flex-col items-center">
         <UserMenu collapsed />
       </div>

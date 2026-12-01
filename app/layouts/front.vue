@@ -1,6 +1,8 @@
 <script setup lang="ts">
 const { t, locale, locales, setLocale } = useI18n()
 const localePath = useLocalePath()
+// Signed-in visitors get a direct way back to the app instead of sign-in links.
+const { loggedIn } = useUserSession()
 
 const APP_VERSION = 'v0.4.2'
 const BUILD_DATE = new Date('2026-10-03')
@@ -51,7 +53,13 @@ const otherLocale = computed(() =>
           />
         </nav>
 
-        <div class="flex gap-2">
+        <UButton
+          v-if="loggedIn"
+          :to="localePath('/dashboard')"
+          :label="$t('front.nav.openDashboard')"
+          trailing-icon="i-lucide-arrow-right"
+        />
+        <div v-else class="flex gap-2">
           <UButton
             :to="localePath('/login')"
             :label="$t('front.nav.signIn')"
