@@ -2,6 +2,7 @@
 const { t } = useI18n()
 const locale = useLocale()
 const localePath = useLocalePath()
+const { loggedIn } = useUserSession()
 
 definePageMeta({ layout: 'front' })
 
@@ -10,453 +11,496 @@ useHead({ title: seoTitle })
 // Lead social cards with the value proposition rather than the bare brand name.
 useSeoMeta({ ogTitle: seoTitle, twitterTitle: seoTitle })
 
-// The three readings of the same amounts, each with the rule it applies and a
-// worked example so the arithmetic is visible rather than asserted.
-const counts = computed(() => [
-  {
-    n: '01',
-    title: t('about.howItCounts.one.title'),
-    body: t('about.howItCounts.one.body'),
-    formula: t('about.howItCounts.one.formula'),
-    example: t('about.howItCounts.one.example')
-  },
-  {
-    n: '02',
-    title: t('about.howItCounts.two.title'),
-    body: t('about.howItCounts.two.body'),
-    formula: t('about.howItCounts.two.formula'),
-    example: t('about.howItCounts.two.example')
-  },
-  {
-    n: '03',
-    title: t('about.howItCounts.three.title'),
-    body: t('about.howItCounts.three.body'),
-    formula: t('about.howItCounts.three.formula'),
-    example: t('about.howItCounts.three.example')
-  }
-])
-
-// The fields you can record against a single plan — maps to the add/edit form.
-const tracks = computed(() => [
-  {
-    icon: 'i-lucide-repeat',
-    title: t('about.track.cycles.title'),
-    body: t('about.track.cycles.body')
-  },
-  {
-    icon: 'i-lucide-users',
-    title: t('about.track.splits.title'),
-    body: t('about.track.splits.body')
-  },
-  {
-    icon: 'i-lucide-gift',
-    title: t('about.track.trials.title'),
-    body: t('about.track.trials.body')
-  },
-  {
-    icon: 'i-lucide-tags',
-    title: t('about.track.categories.title'),
-    body: t('about.track.categories.body')
-  }
-])
-
-// The panels the dashboard is built from — one honest line each. Icons match
-// the real dashboard components.
-const panels = computed(() => [
-  {
-    icon: 'i-lucide-receipt',
-    title: t('about.panels.billed.title'),
-    body: t('about.panels.billed.body')
-  },
-  {
-    icon: 'i-lucide-trending-up',
-    title: t('about.panels.trends.title'),
-    body: t('about.panels.trends.body')
-  },
-  {
-    icon: 'i-lucide-list-ordered',
-    title: t('about.panels.top.title'),
-    body: t('about.panels.top.body')
-  },
-  {
-    icon: 'i-lucide-chart-pie',
-    title: t('about.panels.category.title'),
-    body: t('about.panels.category.body')
-  },
-  {
-    icon: 'i-lucide-line-chart',
-    title: t('about.panels.creep.title'),
-    body: t('about.panels.creep.body')
-  },
-  {
-    icon: 'i-lucide-scale',
-    title: t('about.panels.averaged.title'),
-    body: t('about.panels.averaged.body')
-  },
-  {
-    icon: 'i-lucide-calendar-clock',
-    title: t('about.panels.renewals.title'),
-    body: t('about.panels.renewals.body')
-  },
-  {
-    icon: 'i-lucide-calendar-days',
-    title: t('about.panels.calendar.title'),
-    body: t('about.panels.calendar.body')
-  }
-])
-
-// Concrete facts about the account/data model — replaces the old fabricated
-// "storage / last backup" figures with things that are actually true.
-const dataRows = computed(() => [
-  {
-    label: t('about.data.rows.signIn'),
-    value: t('about.data.rows.signInValue')
-  },
-  {
-    label: t('about.data.rows.password'),
-    value: t('about.data.rows.passwordValue')
-  },
-  { label: t('about.data.rows.bank'), value: t('about.data.rows.bankValue') },
-  {
-    label: t('about.data.rows.stored'),
-    value: t('about.data.rows.storedValue')
-  },
-  {
-    label: t('about.data.rows.devices'),
-    value: t('about.data.rows.devicesValue')
-  }
-])
-
-const limits = computed(() => [
-  t('about.limits.bank'),
-  t('about.limits.cancel'),
-  t('about.limits.guess'),
-  t('about.limits.oneOff')
-])
-
-// Illustrative rows for the ledger preview panel (a static product mock).
-// Amounts in cents so they format in the active locale like the rest of the app.
-const previewRows = [
-  { service: 'Netflix', charge: 2199, cycle: 'monthly', levelled: 2199 },
-  { service: 'Youtube Premium', charge: 13188, cycle: 'yearly', levelled: 1099 }
-]
-
-// Illustrative price timeline for the history preview (static product mock). The
-// total is the two periods summed at the price in force during each: five months
-// at €13.99 then seven at €17.99.
-const historyPreview = {
-  periods: [
-    { amount: 1799, from: new Date('2024-06-01'), to: null },
-    { amount: 1399, from: new Date('2024-01-01'), to: new Date('2024-06-01') }
-  ],
-  totalPaid: 19588
+function money(cents: number): string {
+  return formatCurrency(cents, 'EUR', locale.value)
+}
+function shortDate(iso: string): string {
+  return new Intl.DateTimeFormat(locale.value, {
+    day: 'numeric',
+    month: 'short'
+  }).format(new Date(iso))
 }
 
-const heroLinks = computed(() => [
+// Example list beside the intro (a static illustration, labelled as such).
+// Amounts in cents so they format in the active locale.
+const preview = computed(() => [
   {
-    to: localePath('/dashboard/subscriptions'),
-    label: t('about.hero.primary'),
-    color: 'primary' as const,
-    variant: 'outline' as const
+    service: 'Netflix',
+    billed: `${money(2199)} / ${t('cycle.unit.month', 1)}`,
+    perMonth: 2199,
+    next: '2026-12-14'
   },
   {
-    to: '#how-it-works',
-    label: t('about.hero.secondary'),
-    color: 'neutral' as const,
-    variant: 'link' as const
+    service: 'YouTube Premium',
+    billed: `${money(13188)} / ${t('cycle.unit.year', 1)}`,
+    perMonth: 1099,
+    next: '2027-01-03'
+  },
+  {
+    service: 'NYTimes',
+    billed: `${money(400)} / ${t('cycle.unit.week', 1)}`,
+    perMonth: 1733,
+    next: '2026-12-02'
+  },
+  {
+    service: 'Spotify Duo',
+    billed: `${money(1699)} / ${t('cycle.unit.month', 1)}, ${t('landing.preview.sharedBy', { n: 2 })}`,
+    perMonth: 850,
+    next: '2026-12-21'
   }
 ])
+const previewTotal = computed(() =>
+  preview.value.reduce((n, r) => n + r.perMonth, 0)
+)
 
-const ctaLinks = computed(() => [
+// A real sequence, so it is numbered.
+const steps = computed(() =>
+  (['one', 'two', 'three'] as const).map((k, i) => ({
+    n: i + 1,
+    title: t(`landing.steps.${k}.title`),
+    body: t(`landing.steps.${k}.body`)
+  }))
+)
+
+// The three readings, each with its rule, a worked example and its use.
+const amounts = computed(() =>
+  (['one', 'two', 'three'] as const).map((k) => ({
+    name: t(`landing.amounts.rows.${k}`),
+    formula: t(`about.howItCounts.${k}.formula`),
+    example: t(`about.howItCounts.${k}.example`),
+    use: t(`landing.amounts.uses.${k}`)
+  }))
+)
+
+// "What the app shows": a static sample month and one subscription's panel,
+// labelled as examples. December 2026 starts on a Tuesday.
+const SAMPLE_CHARGES: Record<
+  number,
+  { service: string; amount: number; trial?: boolean }[]
+> = {
+  2: [{ service: 'NYTimes', amount: 400 }],
+  4: [{ service: 'Lightroom', amount: 1199, trial: true }],
+  9: [{ service: 'NYTimes', amount: 400 }],
+  14: [{ service: 'Netflix', amount: 2199 }],
+  16: [{ service: 'NYTimes', amount: 400 }],
+  21: [{ service: 'Spotify', amount: 850 }],
+  23: [{ service: 'NYTimes', amount: 400 }],
+  28: [{ service: 'iCloud+', amount: 299 }],
+  30: [{ service: 'NYTimes', amount: 400 }]
+}
+const sampleWeekdays = computed(() => {
+  const fmt = new Intl.DateTimeFormat(locale.value, { weekday: 'narrow' })
+  // 2026-11-30 is a Monday.
+  return Array.from({ length: 7 }, (_, i) =>
+    fmt.format(new Date(2026, 10, 30 + i))
+  )
+})
+const sampleCells = [
+  { day: 30, inMonth: false },
+  ...Array.from({ length: 31 }, (_, i) => ({ day: i + 1, inMonth: true })),
+  { day: 1, inMonth: false },
+  { day: 2, inMonth: false },
+  { day: 3, inMonth: false }
+].map((c, i) => ({
+  ...c,
+  key: i,
+  charges: c.inMonth ? (SAMPLE_CHARGES[c.day] ?? []) : []
+}))
+const sampleTotal = Object.values(SAMPLE_CHARGES)
+  .flat()
+  .reduce((n, c) => n + c.amount, 0)
+
+const samplePanel = computed(() => [
   {
-    to: localePath('/dashboard/subscriptions'),
-    label: t('about.cta.openLedger'),
-    color: 'primary' as const,
-    variant: 'outline' as const
+    label: t('subscriptions.table.amount'),
+    value: `${money(2199)} / ${t('cycle.unit.month', 1)}`
   },
+  { label: t('subscription.detail.perYear'), value: money(26388) },
+  { label: t('subscription.detail.next'), value: shortDate('2026-12-14') },
   {
-    to: localePath('/dashboard'),
-    label: t('about.cta.dashboard'),
-    color: 'neutral' as const,
-    variant: 'link' as const
+    label: t('subscription.detail.shared'),
+    value: t('subscription.detail.sharedNo')
   }
 ])
+const samplePrices = computed(() => [
+  {
+    amount: money(2199),
+    range: t('landing.app.priceSince', { date: shortMonth('2026-03-01') }),
+    current: true
+  },
+  {
+    amount: money(1799),
+    range: `${shortMonth('2024-06-01')} – ${shortMonth('2026-02-01')}`
+  },
+  {
+    amount: money(1399),
+    range: `${shortMonth('2024-01-01')} – ${shortMonth('2024-05-01')}`
+  }
+])
+function shortMonth(iso: string): string {
+  return new Intl.DateTimeFormat(locale.value, {
+    month: 'short',
+    year: 'numeric'
+  }).format(new Date(iso))
+}
+
+// Plain questions, each with a short factual answer.
+const faq = computed(() =>
+  (
+    [
+      'bank',
+      'signIn',
+      'trial',
+      'shared',
+      'cancel',
+      'devices',
+      'oneOff'
+    ] as const
+  ).map((k) => ({
+    value: k,
+    label: t(`landing.faq.${k}.q`),
+    content: t(`landing.faq.${k}.a`)
+  }))
+)
 </script>
 
 <template>
-  <UContainer>
-    <!-- Hero -->
-    <UPageHero
-      :description="$t('about.hero.body')"
-      orientation="horizontal"
-      :links="heroLinks"
-      :ui="{
-        description:
-          'mt-6 max-w-2xl leading-relaxed text-muted text-base sm:text-base'
-      }"
+  <div>
+    <!-- Intro + an example of the list -->
+    <UContainer
+      class="flex flex-wrap items-center gap-14 py-16 md:py-20"
+      as="section"
     >
-      <template #title>
+      <div class="flex min-w-0 flex-[1_1_26rem] flex-col gap-5">
         <h1
-          class="font-title text-4xl font-bold leading-[1.05] tracking-tight md:text-5xl"
+          class="font-title text-4xl leading-tight font-bold tracking-tight text-balance text-highlighted md:text-[2.75rem]"
         >
-          <span class="text-highlighted">{{ $t('about.hero.line1') }}</span
-          ><br />
-          <span class="text-primary">{{ $t('about.hero.line2') }}</span>
+          {{ $t('landing.hero.title') }}
         </h1>
-      </template>
+        <p class="leading-relaxed text-muted">
+          {{ $t('landing.hero.body') }}
+        </p>
+        <div class="flex flex-wrap gap-2.5">
+          <UButton
+            v-if="loggedIn"
+            :to="localePath('/dashboard')"
+            size="lg"
+            trailing-icon="i-lucide-arrow-right"
+            :label="$t('front.nav.openDashboard')"
+          />
+          <UButton
+            v-else
+            :to="localePath('/signup')"
+            size="lg"
+            :label="$t('front.nav.createAccount')"
+          />
+          <UButton
+            to="#how-it-works"
+            size="lg"
+            color="neutral"
+            variant="outline"
+            :label="$t('landing.hero.secondary')"
+          />
+        </div>
+        <!-- <ul class="flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted">
+          <li>{{ $t('landing.hero.facts.bank') }}</li>
+          <li>{{ $t('landing.hero.facts.signIn') }}</li>
+          <li>{{ $t('landing.hero.facts.languages') }}</li>
+        </ul> -->
+      </div>
 
-      <!-- Static mini-dashboard mock, echoing the real product UI. -->
-      <MiniDashboard />
-    </UPageHero>
+      <figure
+        class="m-0 flex min-w-0 flex-[1_1_28rem] flex-col gap-3 rounded-2xl border border-default bg-muted/50 p-5"
+      >
+        <figcaption class="flex justify-between text-[13px] text-muted">
+          <span>{{ $t('landing.preview.label') }}</span>
+        </figcaption>
+        <div class="overflow-x-auto rounded-lg bg-default">
+          <table class="w-full min-w-104 border-collapse text-sm">
+            <thead>
+              <tr class="bg-muted/60 text-left text-xs text-muted">
+                <th class="px-3 py-2.5 font-semibold">
+                  {{ $t('subscription.table.service') }}
+                </th>
+                <th class="px-3 py-2.5 font-semibold">
+                  {{ $t('subscription.table.billed') }}
+                </th>
+                <th class="px-3 py-2.5 text-right font-semibold">
+                  {{ $t('subscription.table.perMonth') }}
+                </th>
+                <th class="px-3 py-2.5 font-semibold">
+                  {{ $t('subscription.table.renews') }}
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr
+                v-for="row in preview"
+                :key="row.service"
+                class="border-t border-default"
+              >
+                <td class="px-3 py-2.5 font-medium">{{ row.service }}</td>
+                <td class="px-3 py-2.5 text-muted">{{ row.billed }}</td>
+                <td class="px-3 py-2.5 text-right font-numbers">
+                  {{ money(row.perMonth) }}
+                </td>
+                <td class="px-3 py-2.5">{{ shortDate(row.next) }}</td>
+              </tr>
+              <tr
+                class="border-t border-accented bg-primary-50 text-primary-800 dark:bg-primary-900 dark:text-primary-100"
+              >
+                <td class="px-3 py-2.5 font-semibold" colspan="2">
+                  {{ $t('landing.preview.total') }}
+                </td>
+                <td class="px-3 py-2.5 text-right font-numbers font-medium">
+                  {{ money(previewTotal) }}
+                </td>
+                <td />
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+    </UContainer>
 
-    <USeparator />
-
-    <AboutSection
+    <!-- How it works -->
+    <section
       id="how-it-works"
-      :headline="$t('about.howItCounts.eyebrow')"
-      :title="$t('about.howItCounts.title')"
-      :description="$t('about.howItCounts.intro')"
+      class="scroll-mt-16 border-t border-default bg-muted/40"
     >
-      <div class="mt-10 flex flex-col">
-        <template v-for="(item, i) in counts" :key="item.n">
-          <USeparator v-if="i > 0" />
-          <div
-            class="grid grid-cols-1 gap-x-10 gap-y-3 py-8 md:grid-cols-[2.5rem_1fr_1.3fr]"
+      <UContainer class="flex flex-col gap-8 py-16">
+        <h2 class="font-title text-2xl font-bold text-highlighted">
+          {{ $t('landing.steps.title') }}
+        </h2>
+        <ol class="grid grid-cols-1 gap-4 md:grid-cols-3">
+          <li
+            v-for="step in steps"
+            :key="step.n"
+            class="flex flex-col gap-2 rounded-xl border border-default bg-default p-6"
           >
-            <div class="font-numbers text-sm text-dimmed">
-              {{ item.n }}
-            </div>
-            <h3
-              class="font-title text-xl font-semibold leading-snug text-highlighted"
+            <span
+              class="grid size-8 place-items-center rounded-lg bg-primary-50 font-numbers text-primary-800 dark:bg-primary-900 dark:text-primary-100"
             >
-              {{ item.title }}
-            </h3>
-            <div>
-              <p class="leading-relaxed text-muted">
-                {{ item.body }}
-              </p>
-              <div class="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2">
-                <span
-                  class="rounded bg-muted px-2 py-1 font-numbers text-[12px] text-dimmed"
+              {{ step.n }}
+            </span>
+            <h3 class="font-semibold text-highlighted">{{ step.title }}</h3>
+            <p class="text-[15px] leading-relaxed text-muted">
+              {{ step.body }}
+            </p>
+          </li>
+        </ol>
+      </UContainer>
+    </section>
+
+    <!-- The three amounts, as a plain table -->
+    <section id="calculations" class="scroll-mt-16 border-t border-default">
+      <UContainer class="flex flex-col gap-6 py-16">
+        <div class="flex max-w-2xl flex-col gap-2">
+          <h2 class="font-title text-2xl font-bold text-highlighted">
+            {{ $t('landing.amounts.title') }}
+          </h2>
+          <p class="leading-relaxed text-muted">
+            {{ $t('landing.amounts.intro') }}
+          </p>
+        </div>
+        <div class="overflow-x-auto rounded-xl border border-default">
+          <table class="w-full min-w-160 border-collapse text-[15px]">
+            <thead>
+              <tr class="bg-muted/60 text-left text-[13px] text-muted">
+                <th class="px-4 py-3 font-semibold">
+                  {{ $t('landing.amounts.cols.amount') }}
+                </th>
+                <th class="px-4 py-3 font-semibold">
+                  {{ $t('landing.amounts.cols.calculation') }}
+                </th>
+                <th class="px-4 py-3 font-semibold">
+                  {{ $t('landing.amounts.cols.example') }}
+                </th>
+                <th class="px-4 py-3 font-semibold">
+                  {{ $t('landing.amounts.cols.use') }}
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr
+                v-for="row in amounts"
+                :key="row.name"
+                class="border-t border-default"
+              >
+                <td class="px-4 py-3.5 font-semibold text-highlighted">
+                  {{ row.name }}
+                </td>
+                <td class="px-4 py-3.5 font-numbers text-[13px]">
+                  {{ row.formula }}
+                </td>
+                <td class="px-4 py-3.5 font-numbers text-sm text-primary">
+                  {{ row.example }}
+                </td>
+                <td class="px-4 py-3.5 text-muted">{{ row.use }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </UContainer>
+    </section>
+
+    <!-- What the app shows (static examples) -->
+    <section id="app" class="scroll-mt-16 border-t border-default bg-muted/40">
+      <UContainer class="flex flex-col gap-8 py-16">
+        <h2 class="font-title text-2xl font-bold text-highlighted">
+          {{ $t('landing.app.title') }}
+        </h2>
+        <div class="flex flex-wrap items-start gap-6">
+          <!-- The month -->
+          <figure class="m-0 flex min-w-0 flex-[3_1_30rem] flex-col gap-3">
+            <div
+              class="overflow-x-auto rounded-xl border border-default bg-default"
+            >
+              <div class="grid min-w-120 grid-cols-7" aria-hidden="true">
+                <div
+                  v-for="(w, i) in sampleWeekdays"
+                  :key="i"
+                  class="border-b border-default px-2 py-2 text-xs font-semibold text-muted"
                 >
-                  {{ item.formula }}
-                </span>
-                <span class="font-numbers text-[13px] text-primary">
-                  {{ item.example }}
-                </span>
+                  {{ w }}
+                </div>
+                <div
+                  v-for="(cell, i) in sampleCells"
+                  :key="cell.key"
+                  class="flex min-h-15 flex-col gap-1 border-b border-muted p-1.5"
+                  :class="[
+                    (i + 1) % 7 === 0 ? '' : 'border-r',
+                    cell.inMonth ? '' : 'bg-muted/50'
+                  ]"
+                >
+                  <span
+                    class="text-[11px]"
+                    :class="cell.inMonth ? 'text-toned' : 'text-dimmed'"
+                  >
+                    {{ cell.day }}
+                  </span>
+                  <span
+                    v-for="c in cell.charges"
+                    :key="c.service"
+                    class="flex flex-col rounded px-1 py-0.5 text-[10px] leading-tight"
+                    :class="
+                      c.trial
+                        ? 'bg-warning/10 text-warning'
+                        : 'bg-primary-50 text-primary-800 dark:bg-primary-900 dark:text-primary-100'
+                    "
+                  >
+                    <span class="truncate">{{ c.service }}</span>
+                    <span class="font-numbers">{{ money(c.amount) }}</span>
+                  </span>
+                </div>
               </div>
             </div>
-          </div>
-        </template>
-      </div>
-    </AboutSection>
+            <figcaption
+              class="flex flex-wrap justify-between gap-2 text-sm text-muted"
+            >
+              <span>{{ $t('landing.app.calendarCaption') }}</span>
+              <span>
+                {{
+                  $t('landing.app.monthTotal', { amount: money(sampleTotal) })
+                }}
+              </span>
+            </figcaption>
+          </figure>
 
-    <USeparator />
-
-    <AboutSection
-      :headline="$t('about.ledger.eyebrow')"
-      :title="$t('about.ledger.title')"
-      :description="$t('about.ledger.body')"
-      orientation="horizontal"
-    >
-      <!-- Static product preview of the ledger -->
-      <UCard variant="subtle" :ui="{ body: 'sm:p-5' }">
-        <div class="mb-3 flex items-center gap-2 text-dimmed">
-          <UIcon name="i-lucide-table-2" class="size-3.5" />
-          <span class="text-[11px] uppercase tracking-[0.13em]">{{
-            $t('about.ledger.previewLabel')
-          }}</span>
-        </div>
-        <div
-          class="grid grid-cols-[1fr_auto_auto] gap-x-4 border-b border-default pb-2 text-[10px] uppercase tracking-widest text-dimmed"
-        >
-          <span>{{ $t('about.ledger.cols.service') }}</span>
-          <span class="text-right">{{ $t('about.ledger.cols.charge') }}</span>
-          <span class="text-right">{{ $t('about.ledger.cols.levelled') }}</span>
-        </div>
-        <div
-          v-for="row in previewRows"
-          :key="row.service"
-          class="grid grid-cols-[1fr_auto_auto] items-baseline gap-x-4 border-b border-default/60 py-2.5 last:border-0"
-        >
-          <div class="min-w-0">
-            <div class="truncate text-sm text-highlighted">
-              {{ row.service }}
+          <!-- One subscription -->
+          <figure class="m-0 flex min-w-0 flex-[2_1_20rem] flex-col gap-3">
+            <div
+              class="flex flex-col gap-4 rounded-xl border border-default bg-default p-5"
+              aria-hidden="true"
+            >
+              <div>
+                <p class="font-title text-lg font-bold text-highlighted">
+                  Netflix
+                </p>
+                <p class="text-[13px] text-muted">
+                  {{ $t('landing.app.sampleDescription') }}
+                </p>
+              </div>
+              <dl class="flex flex-col text-sm">
+                <div
+                  v-for="row in samplePanel"
+                  :key="row.label"
+                  class="flex justify-between gap-4 border-t border-muted py-2"
+                >
+                  <dt class="text-muted">{{ row.label }}</dt>
+                  <dd class="font-numbers">{{ row.value }}</dd>
+                </div>
+              </dl>
+              <ol class="flex flex-col gap-1.5">
+                <li
+                  v-for="p in samplePrices"
+                  :key="p.range"
+                  class="flex justify-between gap-3 rounded-lg px-3 py-1.5 text-sm"
+                  :class="
+                    p.current
+                      ? 'bg-primary-50 text-primary-800 dark:bg-primary-900 dark:text-primary-100'
+                      : 'bg-muted/60'
+                  "
+                >
+                  <span>{{ p.range }}</span>
+                  <span class="font-numbers">{{ p.amount }}</span>
+                </li>
+              </ol>
             </div>
-            <div class="text-[11px] text-dimmed">
-              {{ $t(`cycle.${row.cycle}`) }}
-            </div>
-          </div>
-          <div class="text-right font-numbers text-sm text-muted">
-            {{ formatCurrency(row.charge, 'EUR', locale) }}
-          </div>
-          <div class="text-right font-numbers text-sm text-primary">
-            {{ formatCurrency(row.levelled, 'EUR', locale) }}
-          </div>
+            <figcaption class="text-sm text-muted">
+              {{ $t('landing.app.panelCaption') }}
+            </figcaption>
+          </figure>
         </div>
-      </UCard>
-    </AboutSection>
+        <p class="text-[13px] text-dimmed">
+          {{ $t('landing.app.note') }}
+        </p>
+      </UContainer>
+    </section>
 
-    <USeparator />
+    <!-- Frequent questions -->
+    <section id="faq" class="scroll-mt-16 border-t border-default">
+      <UContainer class="flex flex-col gap-6 py-16">
+        <h2 class="font-title text-2xl font-bold text-highlighted">
+          {{ $t('landing.faq.title') }}
+        </h2>
+        <UAccordion
+          :items="faq"
+          type="multiple"
+          class="max-w-3xl"
+          :ui="{
+            trigger: 'py-4 text-base font-medium text-highlighted',
+            body: 'pb-4 text-[15px] leading-relaxed text-muted'
+          }"
+        />
+      </UContainer>
+    </section>
 
-    <AboutSection
-      :headline="$t('about.history.eyebrow')"
-      :title="$t('about.history.title')"
-      :description="$t('about.history.body')"
-      orientation="horizontal"
-    >
-      <!-- Static product preview of a plan's price timeline -->
-      <UCard variant="subtle" :ui="{ body: 'sm:p-5' }">
-        <div class="mb-3 flex items-center gap-2 text-dimmed">
-          <UIcon name="i-lucide-history" class="size-3.5" />
-          <span class="text-[11px] uppercase tracking-[0.13em]">{{
-            $t('about.history.previewLabel')
-          }}</span>
-        </div>
-        <div class="flex flex-col">
-          <div
-            v-for="(p, i) in historyPreview.periods"
-            :key="i"
-            class="flex items-baseline justify-between gap-4 border-b border-default/60 py-2.5"
-          >
-            <div>
-              <span class="font-numbers text-sm text-highlighted">{{
-                formatCurrency(p.amount, 'EUR', locale)
-              }}</span>
-              <span class="ml-1 text-[11px] text-dimmed"
-                >/ {{ $t('cycle.unit.month', 1) }}</span
-              >
-            </div>
-            <div class="text-right text-[11px] text-dimmed">
-              <span>{{ formatDate(p.from, locale) }}</span>
-              <span v-if="p.to"> – {{ formatDate(p.to, locale) }}</span>
-              <UBadge
-                v-else
-                color="primary"
-                variant="subtle"
-                size="sm"
-                class="ml-1"
-              >
-                {{ $t('about.history.now') }}
-              </UBadge>
-            </div>
-          </div>
-        </div>
-        <div class="mt-3 flex items-baseline justify-between">
-          <span class="text-[11px] uppercase tracking-[0.13em] text-dimmed">{{
-            $t('about.history.totalLabel')
-          }}</span>
-          <span class="font-numbers text-lg font-semibold text-primary">{{
-            formatCurrency(historyPreview.totalPaid, 'EUR', locale)
-          }}</span>
-        </div>
-      </UCard>
-    </AboutSection>
-
-    <USeparator />
-
-    <AboutSection
-      :headline="$t('about.track.eyebrow')"
-      :title="$t('about.track.title')"
-      :description="$t('about.track.intro')"
-    >
-      <div class="mt-10 grid grid-cols-1 gap-x-10 gap-y-8 sm:grid-cols-2">
-        <div v-for="item in tracks" :key="item.title" class="flex gap-4">
-          <div
-            class="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary"
-          >
-            <UIcon :name="item.icon" class="size-4.5" />
-          </div>
-          <div>
-            <h3 class="font-title text-base font-semibold text-highlighted">
-              {{ item.title }}
-            </h3>
-            <p class="mt-1.5 leading-relaxed text-muted">
-              {{ item.body }}
-            </p>
-          </div>
-        </div>
-      </div>
-    </AboutSection>
-
-    <USeparator />
-
-    <!-- On the dashboard -->
-    <AboutSection
-      :headline="$t('about.panels.eyebrow')"
-      :title="$t('about.panels.title')"
-      :description="$t('about.panels.intro')"
-    >
-      <div
-        class="mt-10 grid grid-cols-1 gap-px overflow-hidden rounded-lg border border-default bg-default sm:grid-cols-2 lg:grid-cols-4"
+    <!-- Closing (only for visitors who aren't signed in) -->
+    <section v-if="!loggedIn" class="border-t border-default bg-muted/40">
+      <UContainer
+        class="flex flex-wrap items-center justify-between gap-6 py-14"
       >
-        <div
-          v-for="panel in panels"
-          :key="panel.title"
-          class="bg-elevated/40 p-5"
-        >
-          <UIcon :name="panel.icon" class="size-5 text-primary" />
-          <h3 class="mt-3 font-title text-sm font-semibold text-highlighted">
-            {{ panel.title }}
-          </h3>
-          <p class="mt-1.5 text-sm leading-relaxed text-muted">
-            {{ panel.body }}
+        <div class="flex flex-col gap-1">
+          <h2 class="font-title text-xl font-bold text-highlighted">
+            {{ $t('landing.closing.title') }}
+          </h2>
+          <p class="text-muted">
+            {{ $t('landing.closing.signInPrompt') }}
+            <ULink
+              :to="localePath('/login')"
+              class="text-primary underline-offset-4 hover:underline"
+            >
+              {{ $t('front.nav.signIn') }}
+            </ULink>
           </p>
         </div>
-      </div>
-    </AboutSection>
-
-    <USeparator />
-
-    <!-- Your data -->
-    <AboutSection
-      id="your-data"
-      :headline="$t('about.data.eyebrow')"
-      :title="$t('about.data.title')"
-      :description="$t('about.data.body')"
-      orientation="horizontal"
-    >
-      <dl class="self-center">
-        <div
-          v-for="row in dataRows"
-          :key="row.label"
-          class="flex items-center justify-between gap-4 border-b border-default py-3 last:border-0"
-        >
-          <dt class="text-sm text-muted">
-            {{ row.label }}
-          </dt>
-          <dd class="text-right text-sm text-highlighted">
-            {{ row.value }}
-          </dd>
-        </div>
-      </dl>
-    </AboutSection>
-
-    <USeparator />
-
-    <!-- Limits -->
-    <AboutSection id="limits" :headline="$t('about.limits.eyebrow')">
-      <div class="mt-8 grid grid-cols-1 gap-x-10 gap-y-6 sm:grid-cols-2">
-        <div v-for="(item, i) in limits" :key="i" class="flex gap-3">
-          <UIcon name="i-lucide-x" class="mt-0.5 size-4 shrink-0 text-dimmed" />
-          <p class="leading-relaxed text-muted">
-            {{ item }}
-          </p>
-        </div>
-      </div>
-    </AboutSection>
-
-    <USeparator />
-
-    <UPageCTA
-      :title="$t('about.cta.title')"
-      :description="$t('about.cta.body')"
-      :links="ctaLinks"
-      class="mb-8"
-      variant="naked"
-      :ui="{
-        description: 'mt-3 leading-relaxed text-muted text-base sm:text-base'
-      }"
-    />
-  </UContainer>
+        <UButton
+          :to="localePath('/signup')"
+          size="lg"
+          :label="$t('front.nav.createAccount')"
+        />
+      </UContainer>
+    </section>
+  </div>
 </template>

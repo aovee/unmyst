@@ -6,7 +6,11 @@
   "nav": {
     "dashboard": "Tableau de bord",
     "subscriptions": "Abonnements",
-    "about": "À propos"
+    "about": "À propos",
+    "thisMonth": "Ce mois-ci",
+    "forecast": "Prévisions",
+    "main": "Menu principal",
+    "add": "Ajouter"
   },
   "common": {
     "cancel": "Annuler",
@@ -34,7 +38,19 @@
     "logout": "Se déconnecter"
   },
   "notifications": {
-    "title": "Notifications"
+    "title": "Notifications",
+    "empty": "Rien à signaler pour l'instant.",
+    "new": "Nouveau",
+    "unread": "{n} non lue | {n} non lues",
+    "daysAgo": "il y a {n} jour | il y a {n} jours",
+    "kinds": {
+      "chargeSoon": "{service} sera prélevé de {amount} {when}.",
+      "trialConverts": "{service} : l'essai gratuit se termine le {date}, puis {amount} sont prélevés automatiquement.",
+      "trialEnds": "{service} : l'essai gratuit se termine le {date}. Il ne se renouvelle pas tout seul.",
+      "renewalSoon": "{service} se renouvelle le {date} pour {amount}.",
+      "resuming": "{service} reprend ses prélèvements le {date}.",
+      "priceChange": "{service} est passé de {from} à {to} le {date}."
+    }
   },
   "logoAttribution": {
     "text": "Logos fournis par {link}"
@@ -51,15 +67,20 @@
       "title": "Connexion",
       "prompt": "Vous n'avez pas de compte ?",
       "link": "Créer un compte",
-      "submit": "Se connecter",
+      "submit": "Envoyer le lien",
       "placeholder": "vous\\@exemple.com"
     },
     "signup": {
-      "title": "Inscription",
+      "title": "Créer un compte",
       "prompt": "Vous avez déjà un compte ?",
       "link": "Se connecter",
-      "submit": "Créer un compte",
+      "submit": "Envoyer le lien",
       "placeholder": "vous\\@exemple.com"
+    },
+    "howItWorks": "Saisissez votre e-mail : nous vous envoyons un lien de connexion. Pas de mot de passe.",
+    "notes": {
+      "bank": "Unmyst ne se connecte pas à votre banque. Vous saisissez vous-même vos abonnements.",
+      "link": "Le lien de connexion ne fonctionne qu'une fois."
     }
   },
   "verify": {
@@ -99,7 +120,13 @@
       "howItCounts": "Comment ça compte",
       "yourData": "Vos données",
       "limits": "Limites",
-      "openLedger": "Ouvrir le registre"
+      "openLedger": "Ouvrir le registre",
+      "howItWorks": "Fonctionnement",
+      "calculations": "Calculs",
+      "signIn": "Se connecter",
+      "createAccount": "Créer un compte",
+      "faq": "Questions",
+      "openDashboard": "Ouvrir le tableau de bord"
     },
     "footer": {
       "version": "unmyst {version} · {date}",
@@ -330,6 +357,40 @@
       "dismiss": "Ignorer",
       "dismissError": "Impossible d'ignorer. Veuillez réessayer.",
       "empty": "Aucun forfait à basculer pour le moment."
+    },
+    "previousMonth": "Mois précédent",
+    "nextMonth": "Mois suivant",
+    "backToToday": "Revenir au mois en cours",
+    "figures": {
+      "charged": "Prélevé sur le mois",
+      "charges": "{n} prélèvement | {n} prélèvements",
+      "perMonth": "Par mois (lissé)",
+      "active": "{n} abonnement actif | {n} abonnements actifs",
+      "perYear": "Par an",
+      "currentPrices": "aux prix actuels",
+      "next": "Prochain prélèvement",
+      "nothingScheduled": "Rien de prévu"
+    },
+    "calendar": {
+      "label": "Calendrier"
+    },
+    "monthList": {
+      "title": "Prélèvements du mois",
+      "trialEnd": "fin d'essai",
+      "yourShare": "votre part",
+      "empty": "Aucun prélèvement ce mois-ci.",
+      "total": "Total"
+    },
+    "toCheck": {
+      "title": "À vérifier",
+      "separator": " : ",
+      "trialConverts": "fin de l'essai le {date}. Ensuite {amount} ({cycle}), prélevés automatiquement.",
+      "trialEnds": "fin de l'essai le {date}. Il ne se renouvelle pas tout seul.",
+      "paused": "en pause jusqu'au {date}.",
+      "yearly": "la formule annuelle coûterait {amount} de moins par an.",
+      "yearlyEstimate": "la formule annuelle coûterait environ {amount} de moins par an (estimation).",
+      "dismiss": "Ignorer",
+      "empty": "Rien à vérifier pour l'instant."
     }
   },
   "subscriptions": {
@@ -353,7 +414,15 @@
       "noRenewals": "aucun renouvellement",
       "nothingDue": "rien à payer ce mois-ci"
     },
-    "filterStatus": "Statut"
+    "filterStatus": "Statut",
+    "summary": "{count} au total · {amount} par mois",
+    "table": {
+      "category": "Catégorie",
+      "amount": "Montant",
+      "cycle": "Cycle",
+      "sharedBy": "à {n}",
+      "total": "Total, abonnements facturés"
+    }
   },
   "subscription": {
     "add": {
@@ -389,7 +458,17 @@
       "notFound": "Abonnement introuvable.",
       "totalPaid": "Total payé à ce jour",
       "totalPaidHint": "Votre part, cumulée au prix en vigueur à chaque période",
-      "fullCost": "{amount} au total, avant votre partage"
+      "fullCost": "{amount} au total, avant votre partage",
+      "next": "Prochain prélèvement",
+      "upcoming": "Prochains prélèvements",
+      "since": "depuis le {date}",
+      "noPriceChange": "Aucun changement de prix enregistré.",
+      "perYear": "Par an",
+      "shared": "Partage",
+      "sharedYes": "Oui, à {n} · votre part {amount}",
+      "sharedNo": "Non",
+      "totalPaidSince": "Payé depuis le {date}",
+      "close": "Fermer"
     },
     "history": {
       "title": "Historique des prix",
@@ -487,6 +566,128 @@
       "action": "Réactiver",
       "success": "Abonnement réactivé",
       "error": "Réactivation impossible. Veuillez réessayer."
+    }
+  },
+  "landing": {
+    "hero": {
+      "title": "Un suivi simple de vos abonnements et de leurs prélèvements.",
+      "body": "Vous saisissez chaque abonnement : le service, le montant, le cycle de facturation et la date du premier prélèvement. Unmyst calcule le coût par mois et par an, et affiche la date des prochains prélèvements.",
+      "secondary": "Voir le fonctionnement",
+      "facts": {
+        "bank": "Aucune connexion bancaire",
+        "signIn": "Connexion par lien e-mail ou Google",
+        "languages": "Français et anglais"
+      }
+    },
+    "preview": {
+      "label": "Exemple de liste",
+      "total": "Total",
+      "sharedBy": "à {n}"
+    },
+    "steps": {
+      "title": "Fonctionnement",
+      "one": {
+        "title": "Ajoutez vos abonnements",
+        "body": "Service, montant, cycle (semaine, mois, année) et date du premier prélèvement. Le reste est facultatif."
+      },
+      "two": {
+        "title": "Unmyst fait les calculs",
+        "body": "Chaque montant est ramené au mois pour pouvoir comparer les abonnements entre eux."
+      },
+      "three": {
+        "title": "Consultez le mois en cours",
+        "body": "Le calendrier montre ce qui est prélevé chaque jour et le total du mois."
+      }
+    },
+    "amounts": {
+      "title": "Trois montants pour un même abonnement",
+      "intro": "Un abonnement hebdomadaire, mensuel ou annuel ne se compare pas tel quel. Unmyst affiche les mêmes chiffres de trois façons.",
+      "cols": {
+        "amount": "Montant",
+        "calculation": "Calcul",
+        "example": "Exemple",
+        "use": "Utile pour"
+      },
+      "rows": {
+        "one": "Par mois (lissé)",
+        "two": "Prélevé",
+        "three": "Moyenne"
+      },
+      "uses": {
+        "one": "Comparer les abonnements",
+        "two": "Vérifier son relevé bancaire",
+        "three": "Prévoir un budget"
+      }
+    },
+    "app": {
+      "title": "Ce que montre l'application",
+      "calendarCaption": "Chaque jour du mois, ce qui est prélevé.",
+      "monthTotal": "Total du mois : {amount}",
+      "panelCaption": "Pour chaque abonnement : le prix, le partage, l'historique des prix et le prochain prélèvement.",
+      "sampleDescription": "Standard avec pub · Streaming",
+      "priceSince": "Depuis {date}",
+      "note": "Données d'exemple, à titre d'illustration."
+    },
+    "faq": {
+      "title": "Questions fréquentes",
+      "bank": {
+        "q": "Faut-il connecter ma banque ?",
+        "a": "Non. Unmyst n'a accès ni à votre banque ni à vos transactions : vous saisissez vous-même les montants."
+      },
+      "signIn": {
+        "q": "Comment se connecter ?",
+        "a": "Par un lien envoyé à votre adresse e-mail, ou avec votre compte Google. Il n'y a pas de mot de passe."
+      },
+      "trial": {
+        "q": "Que se passe-t-il à la fin d'un essai gratuit ?",
+        "a": "Le premier prélèvement apparaît dans le calendrier du mois, le jour de la fin de l'essai. Dans les 30 jours qui précèdent, le tableau de bord le signale dans « À vérifier » et précise si l'essai devient payant tout seul."
+      },
+      "shared": {
+        "q": "Comment sont comptés les abonnements partagés ?",
+        "a": "Vous indiquez le nombre de personnes. Unmyst divise le prix à parts égales et ne compte que votre part dans les totaux. Le prix complet reste visible sur l'abonnement."
+      },
+      "cancel": {
+        "q": "Unmyst peut-il résilier un abonnement à ma place ?",
+        "a": "Non. Unmyst montre ce qui est dû et quand ; vous résiliez auprès du service, puis vous marquez l'abonnement comme résilié."
+      },
+      "devices": {
+        "q": "Puis-je l’utiliser sur plusieurs appareils ?",
+        "a": "Oui. Vos abonnements sont enregistrés dans votre compte : vous retrouvez la même liste partout où vous vous connectez."
+      },
+      "oneOff": {
+        "q": "Peut-on suivre des achats ponctuels ?",
+        "a": "Non. Unmyst ne suit que les prélèvements qui se répètent : chaque semaine, mois ou année, ou tous les N cycles."
+      }
+    },
+    "closing": {
+      "title": "Ajouter un premier abonnement prend une minute.",
+      "signInPrompt": "Vous avez déjà un compte ?"
+    }
+  },
+  "forecast": {
+    "intro": "Ce que coûteront vos abonnements sur les 12 prochains mois, aux prix actuels.",
+    "empty": "Ajoutez un abonnement pour voir les prévisions.",
+    "summary": {
+      "total": "12 prochains mois",
+      "totalCaption": "prélèvements réels, votre part",
+      "average": "Moyenne par mois",
+      "averageCaption": "sur les 12 mois",
+      "peak": "Mois le plus élevé",
+      "low": "Mois le plus bas"
+    },
+    "cumulative": {
+      "title": "Total cumulé",
+      "description": "{amount} à la fin des 12 mois",
+      "series": "Total cumulé"
+    },
+    "cycles": {
+      "title": "Par cycle de facturation",
+      "description": "Coût annuel, réparti selon la fréquence de facturation",
+      "plans": "{n} abonnement | {n} abonnements"
+    },
+    "bySubscription": {
+      "title": "Coût par abonnement",
+      "description": "Ce que chaque abonnement sera prélevé sur les 12 prochains mois"
     }
   }
 }

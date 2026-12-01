@@ -14,6 +14,7 @@ const localePath = useLocalePath()
 const copy = computed(() =>
   props.mode === 'signup'
     ? {
+        title: t('auth.signup.title'),
         prompt: t('auth.signup.prompt'),
         linkLabel: t('auth.signup.link'),
         linkTo: localePath('/login'),
@@ -21,6 +22,7 @@ const copy = computed(() =>
         submit: t('auth.signup.submit')
       }
     : {
+        title: t('auth.login.title'),
         prompt: t('auth.login.prompt'),
         linkLabel: t('auth.login.link'),
         linkTo: localePath('/signup'),
@@ -65,19 +67,11 @@ async function onSubmit() {
 <template>
   <div class="flex flex-col gap-6">
     <form class="flex flex-col gap-6" @submit.prevent="onSubmit">
-      <div class="flex flex-col items-center gap-2 text-center">
-        <h1 class="text-xl font-bold">
-          {{ $t('auth.welcome') }}
+      <div class="flex flex-col gap-1">
+        <h1 class="font-title text-xl font-bold text-highlighted">
+          {{ copy.title }}
         </h1>
-        <p class="text-sm text-muted-foreground">
-          {{ copy.prompt }}
-          <NuxtLink
-            :to="copy.linkTo"
-            class="text-primary underline-offset-4 hover:underline"
-          >
-            {{ copy.linkLabel }}
-          </NuxtLink>
-        </p>
+        <p class="text-sm text-muted">{{ $t('auth.howItWorks') }}</p>
       </div>
 
       <fieldset :disabled="pending" class="flex flex-col gap-2">
@@ -112,9 +106,19 @@ async function onSubmit() {
       >
         {{ $t('auth.google') }}
       </UButton>
+
+      <p class="text-center text-sm text-muted">
+        {{ copy.prompt }}
+        <NuxtLink
+          :to="copy.linkTo"
+          class="text-primary underline-offset-4 hover:underline"
+        >
+          {{ copy.linkLabel }}
+        </NuxtLink>
+      </p>
     </form>
 
-    <p class="px-6 text-center text-xs text-muted-foreground">
+    <p class="px-6 text-center text-xs text-muted">
       <i18n-t keypath="auth.terms" tag="span">
         <template #terms>
           <a href="#" class="underline underline-offset-4">{{

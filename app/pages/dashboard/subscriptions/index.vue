@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useDebounceFn } from '@vueuse/core'
+import { useDebounceFn, useMediaQuery } from '@vueuse/core'
 
 definePageMeta({ layout: 'dashboard' })
 
@@ -7,251 +7,145 @@ const { subscriptions: subs, refresh } = await useSubscriptions()
 
 const locale = useLocale()
 const { t } = useI18n()
+const route = useRoute()
+const router = useRouter()
+const localePath = useLocalePath()
 
 useHead({ title: () => t('subscriptions.title') })
 
-// Summary figures assume a single currency; fall back to the first sub's.
 const currency = computed(() => subs.value[0]?.currency ?? 'EUR')
-
-// Only currently-billing plans count toward the run-rate; paused and canceled
-// subscriptions are excluded (but still listed below).
-const billingSubs = computed(() => subs.value.filter((s) => isBillingActive(s)))
-
-// Per-person run-rate, every plan levelled to a common cycle.
 const perMonth = computed(() =>
-  billingSubs.value.reduce(
-    (sum, s) =>
-      sum + monthlyAmount(personalAmount(s), s.cycle, s.intervalCount),
-    0
-  )
-)
-const perYear = computed(() =>
-  billingSubs.value.reduce(
-    (sum, s) => sum + annualAmount(personalAmount(s), s.cycle, s.intervalCount),
-    0
-  )
+  subs.value
+    .filter((s) => isBillingActive(s))
+    .reduce(
+      (n, s) => n + monthlyAmount(personalAmount(s), s.cycle, s.intervalCount),
+      0
+    )
 )
 
-const categoryCount = computed(
-  () => new Set(subs.value.map((s) => s.category).filter(Boolean)).size
-)
-
-// Next charge (any horizon) + the next-30-days window, from the shared helper.
-const {
-  nextCharge,
-  renewals: next30,
-  total: next30Total
-} = useUpcomingRenewals(subs, {
-  windowDays: 30
-})
-
-const next30Max = computed(() =>
-  Math.max(1, ...next30.value.map((r) => r.amount))
-)
-
-function chargeLabel(inDays: number): string {
-  if (inDays === 0) return t('relative.today').toLowerCase()
-  if (inDays === 1) return t('relative.tomorrow').toLowerCase()
-  return t('relative.inDays', inDays)
-}
-
-function formatChargeDate(date: Date): string {
-  return new Intl.DateTimeFormat(locale.value, {
-    day: 'numeric',
-    month: 'short'
-  }).format(date)
-}
-
-const searchTerm = ref<string>('')
-const query = ref<string>('')
-const loading = ref<boolean>(false)
-
+// Search (debounced) + two plain selects.
+const searchTerm = ref('')
+const query = ref('')
+const loading = ref(false)
 const applyQuery = useDebounceFn((value: string) => {
   query.value = value.trim().toLowerCase()
   loading.value = false
 }, 300)
-
-function onSearch(value: string) {
+function onSearch(value: string | number) {
   loading.value = true
-  applyQuery(value)
+  applyQuery(String(value))
 }
 
-const periodFilter = ref<PeriodFilter['value']>('all')
-const periodFilters = computed<PeriodFilter[]>(() => [
+const cycle = ref<'all' | 'weekly' | 'monthly' | 'yearly'>('all')
+const cycleItems = computed(() => [
   { label: t('filters.all'), value: 'all' },
-  { label: t('cycle.weekly'), value: 'weekly' },
   { label: t('cycle.monthly'), value: 'monthly' },
-  { label: t('cycle.yearly'), value: 'yearly' }
+  { label: t('cycle.yearly'), value: 'yearly' },
+  { label: t('cycle.weekly'), value: 'weekly' }
+])
+const status = ref<'all' | 'active' | 'paused' | 'canceled'>('all')
+const statusItems = computed(() => [
+  { label: t('filters.all'), value: 'all' },
+  { label: t('subscription.status.active'), value: 'active' },
+  { label: t('subscription.status.paused'), value: 'paused' },
+  { label: t('subscription.status.canceled'), value: 'canceled' }
 ])
 
-type StatusFilterValue = SubscriptionStatus | 'all'
-const statusFilter = ref<StatusFilterValue>('all')
-const statusFilters = computed<{ label: string; value: StatusFilterValue }[]>(
-  () => [
-    { label: t('filters.all'), value: 'all' },
-    { label: t('subscription.status.active'), value: 'active' },
-    { label: t('subscription.status.paused'), value: 'paused' },
-    { label: t('subscription.status.canceled'), value: 'canceled' }
-  ]
+const filtered = computed(() =>
+  subs.value.filter((s) => {
+    if (cycle.value !== 'all' && s.cycle !== cycle.value) return false
+    if (status.value !== 'all' && s.status !== status.value) return false
+    if (!query.value) return true
+    return [s.service, s.description, s.category]
+      .filter(Boolean)
+      .some((f) => f!.toLowerCase().includes(query.value))
+  })
 )
 
-// Client-side filtering. The period tab (FilterTabs) always applies; the text
-// query narrows further only when something has been typed.
-const filteredSubs = computed(() => {
-  return subs.value.filter((s) => {
-    if (periodFilter.value !== 'all' && s.cycle !== periodFilter.value) {
-      return false
-    }
-
-    if (statusFilter.value !== 'all' && s.status !== statusFilter.value) {
-      return false
-    }
-
-    if (query.value) {
-      return [s.service, s.description, s.category]
-        .filter(Boolean)
-        .some((field) => field!.toLowerCase().includes(query.value))
-    }
-
-    return true
-  })
+// The side panel follows `?id=` on wide screens; phones open the detail page.
+const wide = useMediaQuery('(min-width: 1024px)')
+const selectedId = computed(() => {
+  const q = route.query.id
+  const id = Array.isArray(q) ? q[0] : q
+  return id && subs.value.some((s) => s.id === id) ? id : null
 })
+
+function onSelect(id: string) {
+  if (wide.value) router.replace({ query: { ...route.query, id } })
+  else router.push(localePath(`/dashboard/subscriptions/${id}`))
+}
+
+function closePanel() {
+  router.replace({ query: {} })
+}
+
+async function onDeleted() {
+  await refresh()
+  closePanel()
+}
 </script>
 
 <template>
-  <UDashboardPanel id="subscriptions">
-    <template #header>
-      <AppNavbar
-        :title="$t('subscriptions.title')"
-        :description="
-          $t('subscriptions.headerDescription', { count: subs.length })
-        "
-      >
-        <template #right>
-          <SubscriptionAddDialog @saved="refresh" />
-        </template>
-      </AppNavbar>
-
-      <DataToolbar class="hidden md:grid">
-        <DataToolbarCard
-          :title="$t('subscriptions.cards.perMonth')"
-          :value="formatCurrency(perMonth, currency, locale)"
-          :description="$t('subscriptions.cards.perMonthDescription')"
-        />
-
-        <DataToolbarCard
-          :title="$t('subscriptions.cards.perYear')"
-          :value="formatCurrency(perYear, currency, locale)"
-          :description="
-            $t('subscriptions.cards.perYearDescription', {
-              services: $t('subscriptions.cards.services', subs.length),
-              categories: $t('subscriptions.cards.categories', categoryCount)
+  <div class="flex items-start gap-6">
+    <section class="flex min-w-0 flex-1 flex-col gap-4">
+      <div class="flex flex-wrap items-baseline gap-3">
+        <h1 class="font-title text-2xl font-bold text-highlighted">
+          {{ $t('subscriptions.title') }}
+        </h1>
+        <span class="text-muted">
+          {{
+            $t('subscriptions.summary', {
+              count: subs.length,
+              amount: formatCurrency(perMonth, currency, locale)
             })
-          "
+          }}
+        </span>
+      </div>
+
+      <div class="flex flex-wrap items-end gap-2">
+        <UInput
+          v-model="searchTerm"
+          :loading="loading"
+          type="search"
+          icon="i-lucide-search"
+          :placeholder="$t('subscriptions.search')"
+          class="min-w-56 flex-1"
+          @update:model-value="onSearch"
         />
+        <UFormField :label="$t('subscriptions.table.cycle')">
+          <USelect v-model="cycle" :items="cycleItems" class="w-40" />
+        </UFormField>
+        <UFormField :label="$t('subscriptions.filterStatus')">
+          <USelect v-model="status" :items="statusItems" class="w-40" />
+        </UFormField>
+        <SubscriptionAddDialog @saved="refresh">
+          <UButton icon="i-lucide-plus" :label="$t('nav.add')" />
+        </SubscriptionAddDialog>
+      </div>
 
-        <DataToolbarCard
-          :title="$t('subscriptions.cards.nextCharge')"
-          :value="
-            nextCharge
-              ? formatCurrency(
-                  nextCharge.amount,
-                  nextCharge.sub.currency,
-                  locale
-                )
-              : '—'
-          "
-          :description="
-            nextCharge
-              ? $t('subscriptions.cards.nextChargeDescription', {
-                  service: nextCharge.sub.service,
-                  when: chargeLabel(nextCharge.inDays),
-                  date: formatChargeDate(nextCharge.date)
-                })
-              : $t('subscriptions.cards.nextChargeEmpty')
-          "
-        />
+      <SubscriptionTable
+        :subscriptions="filtered"
+        :selected-id="selectedId"
+        @select="onSelect"
+      />
 
-        <DataToolbarCard :title="$t('subscriptions.cards.next30Days')">
-          <template #content>
-            <div class="title-upper">
-              {{ $t('subscriptions.cards.next30Days') }}
-            </div>
+      <LogoAttribution />
+    </section>
 
-            <div v-if="next30.length" class="flex items-end gap-1 h-9">
-              <div
-                v-for="u in next30"
-                :key="u.sub.id"
-                class="flex-1 min-w-0 rounded-sm bg-primary"
-                :style="{
-                  height: `${Math.max(12, (u.amount / next30Max) * 100)}%`
-                }"
-                :title="`${u.sub.service} · ${formatCurrency(u.amount, u.sub.currency, locale)}`"
-              />
-            </div>
-            <div v-else class="h-9 flex items-center text-sm text-muted">
-              {{ $t('subscriptions.cards.noRenewals') }}
-            </div>
-
-            <div class="text-xs text-muted">
-              <template v-if="next30.length">
-                {{
-                  $t('subscriptions.cards.next30Due', {
-                    amount: formatCurrency(next30Total, currency, locale),
-                    count: $t('subscriptions.cards.renewals', next30.length)
-                  })
-                }}
-              </template>
-              <template v-else>
-                {{ $t('subscriptions.cards.nothingDue') }}
-              </template>
-            </div>
-          </template>
-        </DataToolbarCard>
-      </DataToolbar>
-
-      <DataToolbar>
-        <DataToolbarCard full-width>
-          <template #content>
-            <div
-              class="flex flex-col items-start sm:flex-row sm:items-center justify-between gap-4 w-full"
-            >
-              <UInput
-                v-model="searchTerm"
-                :loading="loading"
-                type="search"
-                :placeholder="$t('subscriptions.search')"
-                icon="i-lucide-search"
-                class="min-w-xs w-full sm:w-auto"
-                size="xs"
-                :ui="{
-                  base: 'py-3',
-                  leadingIcon: 'size-3'
-                }"
-                @update:model-value="onSearch"
-              />
-              <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
-                <FilterTabs
-                  v-model="statusFilter"
-                  :label="$t('subscriptions.filterStatus')"
-                  :items="statusFilters"
-                />
-                <FilterTabs
-                  v-model="periodFilter"
-                  :label="$t('subscriptions.filterBy')"
-                  :items="periodFilters"
-                />
-              </div>
-            </div>
-          </template>
-        </DataToolbarCard>
-      </DataToolbar>
-    </template>
-
-    <template #body>
-      <SubscriptionTable :subscriptions="filteredSubs" @refresh="refresh" />
-
-      <LogoAttribution class="mt-4" />
-    </template>
-  </UDashboardPanel>
+    <!-- Detail side panel (wide screens) -->
+    <aside
+      v-if="selectedId"
+      class="sticky top-6 hidden w-[24rem] shrink-0 rounded-xl border border-default bg-default p-6 lg:block"
+      :aria-label="$t('subscription.detail.title')"
+    >
+      <SubscriptionDetail
+        :id="selectedId"
+        :key="selectedId"
+        closable
+        @close="closePanel"
+        @changed="refresh"
+        @deleted="onDeleted"
+      />
+    </aside>
+  </div>
 </template>

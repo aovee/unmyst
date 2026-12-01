@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { startOfMonth, addMonths, startOfDay, isBefore, format } from 'date-fns'
 import type { Subscription } from '~~/server/db/schema'
 
 const props = defineProps<{ subscriptions: Subscription[] }>()
@@ -10,44 +9,17 @@ const { t } = useI18n()
 // Charts assume a single currency; fall back to the first subscription's.
 const currency = computed(() => props.subscriptions[0]?.currency ?? 'EUR')
 
-interface MonthBucket {
-  label: string
-  amount: number // cents
-}
-
-// Real expected spend per month: we walk each subscription's actual renewal
-// dates across the next 12 months, so yearly plans spike only in their renewal
-// month and weekly plans contribute their true 4–5 hits.
-const forecast = computed<MonthBucket[]>(() => {
-  const start = startOfMonth(new Date())
-  const horizonEnd = addMonths(start, 12) // exclusive upper bound
-  const buckets: MonthBucket[] = Array.from({ length: 12 }, (_, i) => ({
-    label: format(addMonths(start, i), 'MMM'),
-    amount: 0
+// Real expected spend per month over the next 12 months (shared with the
+// other forecast charts, see useChargesForecast).
+const { forecast: months } = useChargesForecast(() => props.subscriptions)
+const forecast = computed(() =>
+  months.value.map((m) => ({
+    label: new Intl.DateTimeFormat(locale.value, { month: 'short' }).format(
+      m.month
+    ),
+    amount: m.amount
   }))
-
-  for (const s of props.subscriptions) {
-    const base = startOfDay(new Date(s.anchorDate))
-    let k = 0
-    let date = base
-    // Advance to the first renewal within the horizon.
-    while (isBefore(date, start)) {
-      k += s.intervalCount
-      date = addCycles(base, s.cycle, k)
-    }
-    // Accumulate every renewal that lands before the horizon ends.
-    while (isBefore(date, horizonEnd)) {
-      const idx =
-        (date.getFullYear() - start.getFullYear()) * 12 +
-        (date.getMonth() - start.getMonth())
-      if (idx >= 0 && idx < 12) buckets[idx]!.amount += personalAmount(s)
-      k += s.intervalCount
-      date = addCycles(base, s.cycle, k)
-    }
-  }
-
-  return buckets
-})
+)
 
 const categories = computed<Record<string, BulletLegendItemInterface>>(() => ({
   amount: {
