@@ -6,7 +6,11 @@
   "nav": {
     "dashboard": "Dashboard",
     "subscriptions": "Subscriptions",
-    "about": "About"
+    "about": "About",
+    "thisMonth": "This month",
+    "forecast": "Forecast",
+    "main": "Main menu",
+    "add": "Add"
   },
   "common": {
     "cancel": "Cancel",
@@ -48,18 +52,23 @@
     "privacyPolicy": "Privacy Policy",
     "genericError": "Something went wrong. Try again.",
     "login": {
-      "title": "Login",
+      "title": "Sign in",
       "prompt": "Don't have an account?",
       "link": "Sign up",
-      "submit": "Login",
+      "submit": "Send sign-in link",
       "placeholder": "you\\@example.com"
     },
     "signup": {
-      "title": "Sign up",
+      "title": "Create an account",
       "prompt": "Already have an account?",
       "link": "Sign in",
-      "submit": "Create Account",
+      "submit": "Send sign-in link",
       "placeholder": "m\\@example.com"
+    },
+    "howItWorks": "Enter your email and we'll send you a sign-in link. No password.",
+    "notes": {
+      "bank": "Unmyst doesn't connect to your bank. You enter your subscriptions yourself.",
+      "link": "The sign-in link can only be used once."
     }
   },
   "verify": {
@@ -99,7 +108,12 @@
       "howItCounts": "How it counts",
       "yourData": "Your data",
       "limits": "Limits",
-      "openLedger": "Open the ledger"
+      "openLedger": "Open the ledger",
+      "howItWorks": "How it works",
+      "calculations": "Calculations",
+      "signIn": "Sign in",
+      "createAccount": "Create an account",
+      "faq": "Questions"
     },
     "footer": {
       "version": "unmyst {version} · {date}",
@@ -330,6 +344,40 @@
       "dismiss": "Dismiss",
       "dismissError": "Could not dismiss. Please try again.",
       "empty": "No plans worth switching right now."
+    },
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month",
+    "backToToday": "Back to this month",
+    "figures": {
+      "charged": "Charged this month",
+      "charges": "{n} charge | {n} charges",
+      "perMonth": "Per month (levelled)",
+      "active": "{n} active subscription | {n} active subscriptions",
+      "perYear": "Per year",
+      "currentPrices": "at current prices",
+      "next": "Next charge",
+      "nothingScheduled": "Nothing scheduled"
+    },
+    "calendar": {
+      "label": "Calendar"
+    },
+    "monthList": {
+      "title": "Charges this month",
+      "trialEnd": "trial ends",
+      "yourShare": "your share",
+      "empty": "Nothing is charged this month.",
+      "total": "Total"
+    },
+    "toCheck": {
+      "title": "To check",
+      "separator": ": ",
+      "trialConverts": "trial ends {date}. Then {amount} ({cycle}), charged automatically.",
+      "trialEnds": "trial ends {date}. It won't renew on its own.",
+      "paused": "paused until {date}.",
+      "yearly": "the yearly plan would cost {amount} less per year.",
+      "yearlyEstimate": "the yearly plan would cost about {amount} less per year (estimate).",
+      "dismiss": "Dismiss",
+      "empty": "Nothing to check right now."
     }
   },
   "subscriptions": {
@@ -353,7 +401,15 @@
       "noRenewals": "no renewals",
       "nothingDue": "nothing due this month"
     },
-    "filterStatus": "Status"
+    "filterStatus": "Status",
+    "summary": "{count} in total · {amount} per month",
+    "table": {
+      "category": "Category",
+      "amount": "Amount",
+      "cycle": "Cycle",
+      "sharedBy": "shared by {n}",
+      "total": "Total, billing subscriptions"
+    }
   },
   "subscription": {
     "add": {
@@ -389,7 +445,17 @@
       "notFound": "Subscription not found.",
       "totalPaid": "Total paid to date",
       "totalPaidHint": "Your share, summed at the price in force each period",
-      "fullCost": "{amount} in full, before your split"
+      "fullCost": "{amount} in full, before your split",
+      "next": "Next charge",
+      "upcoming": "Upcoming charges",
+      "since": "since {date}",
+      "noPriceChange": "No price change recorded.",
+      "perYear": "Per year",
+      "shared": "Shared",
+      "sharedYes": "Yes, {n} people · your share {amount}",
+      "sharedNo": "No",
+      "totalPaidSince": "Paid since {date}",
+      "close": "Close"
     },
     "history": {
       "title": "Price history",
@@ -487,6 +553,102 @@
       "action": "Reactivate",
       "success": "Subscription reactivated",
       "error": "Could not reactivate. Please try again."
+    }
+  },
+  "landing": {
+    "hero": {
+      "title": "A simple way to keep track of your subscriptions and their charges.",
+      "body": "You enter each subscription: the service, the amount, the billing cycle and the date of the first charge. Unmyst works out the cost per month and per year, and shows when each one is charged next.",
+      "secondary": "See how it works",
+      "facts": {
+        "bank": "No bank connection",
+        "signIn": "Sign in with an email link or Google",
+        "languages": "English and French"
+      }
+    },
+    "preview": {
+      "label": "Example list",
+      "total": "Total",
+      "sharedBy": "shared by {n}"
+    },
+    "steps": {
+      "title": "How it works",
+      "one": {
+        "title": "Add your subscriptions",
+        "body": "Service, amount, cycle (week, month, year) and date of the first charge. Everything else is optional."
+      },
+      "two": {
+        "title": "Unmyst does the arithmetic",
+        "body": "Each amount is converted to a monthly figure so subscriptions can be compared."
+      },
+      "three": {
+        "title": "Check the current month",
+        "body": "The calendar shows what is charged each day and the month's total."
+      }
+    },
+    "amounts": {
+      "title": "Three amounts for the same subscription",
+      "intro": "A weekly, monthly or yearly subscription can't be compared as it is billed. Unmyst shows the same figures three ways.",
+      "cols": {
+        "amount": "Amount",
+        "calculation": "Calculation",
+        "example": "Example",
+        "use": "Useful for"
+      },
+      "rows": {
+        "one": "Per month (levelled)",
+        "two": "Charged",
+        "three": "Average"
+      },
+      "uses": {
+        "one": "Comparing subscriptions",
+        "two": "Checking your bank statement",
+        "three": "Planning a budget"
+      }
+    },
+    "app": {
+      "title": "What the app shows",
+      "calendarCaption": "Each day of the month, what is charged.",
+      "monthTotal": "Month total: {amount}",
+      "panelCaption": "For each subscription: the price, sharing, past prices and the next charge.",
+      "sampleDescription": "Standard with ads · Streaming",
+      "priceSince": "Since {date}",
+      "note": "Example data, for illustration."
+    },
+    "faq": {
+      "title": "Frequent questions",
+      "bank": {
+        "q": "Do I need to connect my bank?",
+        "a": "No. Unmyst has no access to your bank or your transactions: you enter the amounts yourself."
+      },
+      "signIn": {
+        "q": "How do I sign in?",
+        "a": "With a link sent to your email, or with your Google account. There is no password."
+      },
+      "trial": {
+        "q": "What happens at the end of a free trial?",
+        "a": "The first charge appears in the month's calendar on the day the trial ends. In the 30 days before, the dashboard lists it under \"To check\" and says whether the trial turns paid on its own."
+      },
+      "shared": {
+        "q": "How are shared subscriptions counted?",
+        "a": "You enter how many people share it. Unmyst splits the price equally and counts only your share in the totals. The full price stays visible on the subscription."
+      },
+      "cancel": {
+        "q": "Can Unmyst cancel a subscription for me?",
+        "a": "No. Unmyst shows what is due and when; you cancel with the service itself, then mark the subscription as canceled."
+      },
+      "devices": {
+        "q": "Can I use it on several devices?",
+        "a": "Yes. Your subscriptions are stored in your account, so you see the same list wherever you sign in."
+      },
+      "oneOff": {
+        "q": "Can I track one-off purchases?",
+        "a": "No. Unmyst only tracks charges that repeat: every week, month or year, or every few of them."
+      }
+    },
+    "closing": {
+      "title": "Adding a first subscription takes a minute.",
+      "signInPrompt": "Already have an account?"
     }
   }
 }

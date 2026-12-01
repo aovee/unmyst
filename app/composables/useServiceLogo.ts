@@ -21,7 +21,7 @@ export function useServiceLogo() {
       size: String(size),
       format: 'webp',
       retina: 'true',
-      fallback: '404'
+      fallback: 'monogram'
     })
     return `https://img.logo.dev/name/${encodeURIComponent(trimmed)}?${params.toString()}`
   }

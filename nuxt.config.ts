@@ -19,9 +19,11 @@ export default defineNuxtConfig({
   css: ['~/assets/css/main.css'],
 
   runtimeConfig: {
-    databaseUrl: '',
     resendKey: '',
     emailFrom: '',
+    // Shared secret for scheduled calls (Vercel sends it as a Bearer token).
+    // Read from CRON_SECRET or NUXT_CRON_SECRET.
+    cronSecret: '',
     oauth: {
       google: {
         clientId: process.env.NUXT_OAUTH_GOOGLE_CLIENT_ID,
@@ -29,12 +31,7 @@ export default defineNuxtConfig({
       }
     },
     public: {
-      // Canonical origin for absolute URLs (canonical link, og:url, og:image,
-      // sitemap). Override per-environment with NUXT_PUBLIC_SITE_URL.
       siteUrl: 'https://unmyst.app',
-      // Logo.dev publishable token (pk_…), used to render service logos.
-      // Publishable keys are safe to expose client-side. Override with
-      // NUXT_PUBLIC_LOGO_DEV_TOKEN if you rotate it.
       logoDevToken: 'pk_ZNuSO5CdRsiAmSPcnOX8rA'
     },
     session: {
@@ -55,9 +52,7 @@ export default defineNuxtConfig({
   compatibilityDate: '2026-06-30',
 
   hub: {
-    db: {
-      dialect: 'postgresql'
-    }
+    db: 'sqlite'
   },
 
   i18n: {

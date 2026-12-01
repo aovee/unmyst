@@ -5,10 +5,14 @@ export default defineAppConfig({
       neutral: 'mist'
     },
     card: {
+      slots: {
+        root: 'rounded-xl'
+      },
       variants: {
         variant: {
           outline: {
-            root: 'bg-elevated/20'
+            // Cards sit white on the shell's muted ground.
+            root: 'bg-default'
           }
         }
       }

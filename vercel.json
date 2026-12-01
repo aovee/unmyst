@@ -1,0 +1,11 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "schedules": {
+    "renewal-alert": {
+      "schedule": "0 9 * * *",
+      "timezone": "Europe/Paris",
+      "path": "/api/cron/renewal-alert",
+      "requestMethod": "GET"
+    }
+  }
+}

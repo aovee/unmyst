@@ -14,9 +14,9 @@ const buildLabel = computed(() =>
 )
 
 const navLinks = computed(() => [
-  { label: t('front.nav.howItCounts'), to: '#how-it-works' },
-  { label: t('front.nav.yourData'), to: '#your-data' },
-  { label: t('front.nav.limits'), to: '#limits' }
+  { label: t('front.nav.howItWorks'), to: '#how-it-works' },
+  { label: t('front.nav.calculations'), to: '#calculations' },
+  { label: t('front.nav.faq'), to: '#faq' }
 ])
 
 const footerLinks = computed(() => [
@@ -33,23 +33,14 @@ const otherLocale = computed(() =>
 </script>
 
 <template>
-  <div class="dark flex min-h-svh flex-col bg-default text-default">
+  <div class="flex min-h-svh flex-col bg-default text-default">
     <header
       class="sticky top-0 z-20 border-b border-default bg-default/80 backdrop-blur"
     >
       <UContainer class="flex h-16 items-center justify-between gap-6">
-        <ULink :to="localePath('/')" class="flex items-center gap-2">
-          <img
-            src="/unmyst-mark-dark.svg"
-            alt=""
-            width="26"
-            height="26"
-            class="shrink-0"
-          />
-          <span class="font-title text-lg text-highlighted">unmyst</span>
-        </ULink>
+        <AppLogo size="xs" :to="localePath('/')" />
 
-        <nav class="hidden items-center gap-1 md:flex">
+        <nav class="hidden flex-1 items-center gap-1 md:flex">
           <UButton
             v-for="link in navLinks"
             :key="link.to"
@@ -60,13 +51,19 @@ const otherLocale = computed(() =>
           />
         </nav>
 
-        <UButton
-          :to="localePath('/dashboard/subscriptions')"
-          :label="$t('front.nav.openLedger')"
-          color="primary"
-          variant="outline"
-          size="sm"
-        />
+        <div class="flex gap-2">
+          <UButton
+            :to="localePath('/login')"
+            :label="$t('front.nav.signIn')"
+            color="neutral"
+            variant="outline"
+          />
+          <UButton
+            :to="localePath('/signup')"
+            :label="$t('front.nav.createAccount')"
+            class="hidden sm:inline-flex"
+          />
+        </div>
       </UContainer>
     </header>
 
@@ -80,7 +77,13 @@ const otherLocale = computed(() =>
       >
         <div class="flex flex-col gap-1">
           <div class="flex items-center gap-2 text-sm text-muted">
-            <img src="/unmyst-mark-dark.svg" alt="" width="16" height="16" />
+            <UColorModeImage
+              light="/unmyst-mark-light.svg"
+              dark="/unmyst-mark-dark.svg"
+              alt=""
+              :width="16"
+              :height="16"
+            />
             {{
               $t('front.footer.version', {
                 version: APP_VERSION,

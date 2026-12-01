@@ -28,7 +28,7 @@ async function resend() {
 
 <template>
   <div>
-    <p class="text-sm text-muted-foreground">
+    <p class="text-sm text-muted">
       {{ $t('verify.noMail') }}
       <button
         type="button"

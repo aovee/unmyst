@@ -14,9 +14,12 @@ function onSuccess() {
     :title="$t('subscription.add.title')"
     :description="$t('subscription.add.description')"
   >
-    <UButton icon="i-lucide-plus" color="primary" variant="outline">
-      {{ $t('subscription.add.button') }}
-    </UButton>
+    <!-- Trigger: callers may pass their own (top bar, mobile tab bar). -->
+    <slot>
+      <UButton icon="i-lucide-plus" color="primary" variant="outline">
+        {{ $t('subscription.add.button') }}
+      </UButton>
+    </slot>
 
     <template #body>
       <SubscriptionForm @success="onSuccess">

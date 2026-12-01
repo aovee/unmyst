@@ -26,7 +26,7 @@ const redirectTo = computed(() =>
         <h1 class="text-xl font-bold">
           {{ $t('verify.title') }}
         </h1>
-        <p class="text-sm text-muted-foreground">
+        <p class="text-sm text-muted">
           {{ $t('verify.body') }}
         </p>
       </div>
@@ -36,7 +36,7 @@ const redirectTo = computed(() =>
           :email="email"
           :redirect-to="redirectTo"
         />
-        <p v-else class="text-sm text-muted-foreground">
+        <p v-else class="text-sm text-muted">
           {{ $t('verify.noMail') }}
           <NuxtLink
             :to="localePath('/login')"

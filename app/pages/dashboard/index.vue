@@ -1,85 +1,289 @@
 <script setup lang="ts">
+import { addMonths, startOfMonth } from 'date-fns'
+
 definePageMeta({ layout: 'dashboard' })
 
 const { t } = useI18n()
 const locale = useLocale()
-const localePath = useLocalePath()
 
-useHead({ title: () => t('nav.dashboard') })
+useHead({ title: () => t('nav.thisMonth') })
 
 const { subscriptions: subs, refresh } = await useSubscriptions()
 
-// Spend and forecast sections reflect what's actually billing: paused and
-// canceled plans drop out. They stay visible/manageable on the subscriptions
-// list. Renewal sections filter internally (see `useUpcomingRenewals`).
+// Category and run-rate figures reflect what's actually billing: paused and
+// canceled plans drop out (they stay listed on the subscriptions page).
 const activeSubs = computed(() => subs.value.filter((s) => isBillingActive(s)))
+const currency = computed(() => subs.value[0]?.currency ?? 'EUR')
 
-const { count: renewingSoon } = useUpcomingRenewals(subs, { windowDays: 30 })
+// The month on screen, moved with the ‹ › buttons. `direction` picks which
+// way the content slides: forward in time slides left, back slides right.
+const offset = ref(0)
+const direction = ref<'next' | 'prev'>('next')
+const month = computed(() => addMonths(startOfMonth(new Date()), offset.value))
+const monthKey = computed(
+  () => `${month.value.getFullYear()}-${month.value.getMonth()}`
+)
 
-// Only surface the annual-savings section when there's actually something to
-// switch — a permanent empty nudge at the top of the dashboard is just noise.
-const { count: savingsCount } = useAnnualPlanSuggestions(subs)
+function goTo(target: number) {
+  if (target === offset.value) return
+  direction.value = target > offset.value ? 'next' : 'prev'
+  offset.value = target
+}
+const monthLabel = computed(() =>
+  capitalize(
+    new Intl.DateTimeFormat(locale.value, {
+      month: 'long',
+      year: 'numeric'
+    }).format(month.value)
+  )
+)
 
-const navbarOptions = computed<{ title: string; description: string }>(() => {
-  return {
-    title: capitalize(
-      new Intl.DateTimeFormat(locale.value, {
-        month: 'long',
-        year: 'numeric'
-      }).format(new Date())
-    ),
-    description: t('dashboard.navbarDescription', {
-      count: subs.value.length,
-      renewing: renewingSoon.value
-    })
+const { charges, total } = useMonthCharges(subs, month)
+const { nextCharge } = useUpcomingRenewals(subs)
+
+const perMonth = computed(() =>
+  activeSubs.value.reduce(
+    (n, s) => n + monthlyAmount(personalAmount(s), s.cycle, s.intervalCount),
+    0
+  )
+)
+const perYear = computed(() =>
+  activeSubs.value.reduce(
+    (n, s) => n + annualAmount(personalAmount(s), s.cycle, s.intervalCount),
+    0
+  )
+)
+
+function money(cents: number, cur = currency.value): string {
+  return formatCurrency(cents, cur, locale.value)
+}
+
+function when(inDays: number): string {
+  if (inDays === 0) return t('relative.today').toLowerCase()
+  if (inDays === 1) return t('relative.tomorrow').toLowerCase()
+  return t('relative.inDays', inDays)
+}
+
+const figures = computed(() => [
+  {
+    label: t('dashboard.figures.charged', { month: monthLabel.value }),
+    value: money(total.value),
+    caption: t('dashboard.figures.charges', charges.value.length),
+    lead: true
+  },
+  {
+    label: t('dashboard.figures.perMonth'),
+    value: money(perMonth.value),
+    caption: t('dashboard.figures.active', activeSubs.value.length)
+  },
+  {
+    label: t('dashboard.figures.perYear'),
+    value: money(perYear.value),
+    caption: t('dashboard.figures.currentPrices')
+  },
+  {
+    label: t('dashboard.figures.next'),
+    value: nextCharge.value
+      ? money(nextCharge.value.amount, nextCharge.value.sub.currency)
+      : '—',
+    caption: nextCharge.value
+      ? `${nextCharge.value.sub.service}, ${when(nextCharge.value.inDays)}`
+      : t('dashboard.figures.nothingScheduled')
   }
-})
+])
+
+function day(date: Date): string {
+  return String(date.getDate()).padStart(2, '0')
+}
 </script>
 
 <template>
-  <UDashboardPanel id="home">
-    <template #header>
-      <AppNavbar v-bind="navbarOptions">
-        <template #right>
+  <div class="flex flex-col gap-6">
+    <!-- Month picker -->
+    <div class="flex flex-wrap items-center gap-3">
+      <UButton
+        icon="i-lucide-chevron-left"
+        color="neutral"
+        variant="outline"
+        square
+        :aria-label="$t('dashboard.previousMonth')"
+        @click="goTo(offset - 1)"
+      />
+      <h1
+        class="relative inline-grid min-w-44 font-title text-2xl font-bold text-highlighted"
+        aria-live="polite"
+      >
+        <Transition :name="`month-${direction}`">
+          <span :key="monthKey">{{ monthLabel }}</span>
+        </Transition>
+      </h1>
+      <UButton
+        icon="i-lucide-chevron-right"
+        color="neutral"
+        variant="outline"
+        square
+        :aria-label="$t('dashboard.nextMonth')"
+        @click="goTo(offset + 1)"
+      />
+      <UButton
+        v-if="offset !== 0"
+        color="neutral"
+        variant="ghost"
+        :label="$t('dashboard.backToToday')"
+        @click="goTo(0)"
+      />
+      <div class="flex-1" />
+      <div class="hidden lg:block">
+        <SubscriptionAddDialog @saved="refresh">
           <UButton
-            :to="localePath('/dashboard/subscriptions')"
-            :label="$t('dashboard.allSubscriptions')"
-            size="md"
-            variant="outline"
-            trailing-icon="i-lucide-chevron-right"
+            icon="i-lucide-plus"
+            :label="$t('subscription.add.button')"
           />
-        </template>
-      </AppNavbar>
-    </template>
-
-    <template #body>
-      <div class="grid grid-cols-1 gap-8 xl:grid-cols-2">
-        <DashboardActuallyBilled
-          :subscriptions="activeSubs"
-          class="col-span-1 xl:col-span-2"
-        />
-
-        <DashboardSavingsSuggestions
-          v-if="savingsCount > 0"
-          :subscriptions="subs"
-          class="col-span-1 xl:col-span-2"
-          @refresh="refresh"
-        />
-
-        <DashboardSpendForecast :subscriptions="activeSubs" />
-        <DashboardTopSubscriptions :subscriptions="activeSubs" />
-
-        <DashboardCategoryBreakdown :subscriptions="activeSubs" />
-        <DashboardSubscriptionCreep :subscriptions="activeSubs" />
-
-        <DashboardAveragedOutSubscriptions
-          :subscriptions="activeSubs"
-          class="col-span-1 xl:col-span-2"
-        />
-
-        <DashboardUpcomingRenewals :subscriptions="subs" />
-        <DashboardRenewalCalendar :subscriptions="activeSubs" />
+        </SubscriptionAddDialog>
       </div>
-    </template>
-  </UDashboardPanel>
+    </div>
+
+    <!-- Four figures -->
+    <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div
+        v-for="f in figures"
+        :key="f.label"
+        class="flex min-w-0 flex-col rounded-xl border border-default bg-default px-4 py-3.5"
+      >
+        <span class="text-[13px] text-muted">{{ f.label }}</span>
+        <!-- Only values that change with the month animate. -->
+        <span class="relative inline-grid">
+          <Transition :name="`month-${direction}`">
+            <span
+              :key="f.value"
+              class="font-numbers text-xl sm:text-2xl"
+              :class="f.lead ? 'text-primary' : 'text-highlighted'"
+            >
+              {{ f.value }}
+            </span>
+          </Transition>
+        </span>
+        <span class="relative inline-grid">
+          <Transition :name="`month-${direction}`">
+            <span :key="f.caption" class="truncate text-xs text-muted">{{
+              f.caption
+            }}</span>
+          </Transition>
+        </span>
+      </div>
+    </div>
+
+    <!-- Calendar + the month's charges in order. The leaving month is laid
+         over the arriving one so the page below doesn't jump. -->
+    <div class="relative overflow-x-clip">
+      <Transition :name="`month-${direction}`">
+        <div :key="monthKey" class="flex flex-wrap items-start gap-5">
+          <DashboardMonthCalendar
+            :month="month"
+            :charges="charges"
+            class="hidden min-w-0 flex-[999_1_36rem] md:block"
+          />
+
+          <section
+            class="flex min-w-0 flex-[1_1_18rem] flex-col rounded-xl border border-default bg-default px-4 py-3"
+          >
+            <h2 class="mb-1 text-[15px] font-semibold text-highlighted">
+              {{ $t('dashboard.monthList.title', { month: monthLabel }) }}
+            </h2>
+            <div
+              v-for="c in charges"
+              :key="`${c.sub.id}-${c.date.toISOString()}`"
+              class="flex items-baseline gap-3 border-t border-muted py-2 text-sm"
+            >
+              <span class="w-7 font-numbers text-[13px] text-muted">{{
+                day(c.date)
+              }}</span>
+              <span class="min-w-0 flex-1 truncate">
+                {{ c.sub.service }}
+                <span v-if="isInTrial(c.sub)" class="text-xs text-warning">
+                  {{ $t('dashboard.monthList.trialEnd') }}
+                </span>
+                <span v-else-if="isShared(c.sub)" class="text-xs text-muted">
+                  {{ $t('dashboard.monthList.yourShare') }}
+                </span>
+              </span>
+              <span class="font-numbers">{{
+                money(c.amount, c.sub.currency)
+              }}</span>
+            </div>
+            <p
+              v-if="!charges.length"
+              class="border-t border-muted py-3 text-sm text-muted"
+            >
+              {{ $t('dashboard.monthList.empty') }}
+            </p>
+            <div
+              class="flex justify-between border-t border-accented pt-2.5 font-semibold"
+            >
+              <span>{{ $t('dashboard.monthList.total') }}</span>
+              <span class="font-numbers text-primary">{{ money(total) }}</span>
+            </div>
+          </section>
+        </div>
+      </Transition>
+    </div>
+
+    <!-- Category split + things to check -->
+    <div class="flex flex-wrap items-start gap-5">
+      <DashboardCategoryBreakdown
+        :subscriptions="activeSubs"
+        class="min-w-0 flex-[1_1_22rem]"
+      />
+      <DashboardToCheck
+        :subscriptions="subs"
+        class="min-w-0 flex-[1_1_22rem]"
+        @refresh="refresh"
+      />
+    </div>
+  </div>
 </template>
+
+<style scoped>
+/* Month change: a short slide in the direction of travel plus a cross-fade.
+   The leaving copy is taken out of the flow so nothing below it moves. */
+.month-next-enter-active,
+.month-next-leave-active,
+.month-prev-enter-active,
+.month-prev-leave-active {
+  transition:
+    opacity 220ms ease,
+    transform 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.month-next-leave-active,
+.month-prev-leave-active {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  pointer-events: none;
+}
+.month-next-enter-from,
+.month-prev-leave-to {
+  opacity: 0;
+  transform: translateX(1.25rem);
+}
+.month-next-leave-to,
+.month-prev-enter-from {
+  opacity: 0;
+  transform: translateX(-1.25rem);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .month-next-enter-active,
+  .month-next-leave-active,
+  .month-prev-enter-active,
+  .month-prev-leave-active {
+    transition: opacity 120ms linear;
+  }
+  .month-next-enter-from,
+  .month-next-leave-to,
+  .month-prev-enter-from,
+  .month-prev-leave-to {
+    transform: none;
+  }
+}
+</style>
