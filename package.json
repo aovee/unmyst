@@ -14,7 +14,7 @@
     "fmt:check": "oxfmt --check"
   },
   "dependencies": {
-    "@iconify-json/lucide": "^1.2.162",
+    "@iconify-json/lucide": "^1.2.163",
     "@iconify-json/simple-icons": "^1.2.105",
     "@internationalized/date": "^3.12.3",
     "@libsql/client": "^0.18.0",
@@ -32,7 +32,7 @@
     "date-fns": "^4.4.0",
     "drizzle-kit": "^0.31.10",
     "drizzle-orm": "^0.45.2",
-    "nuxt": "^4.7.0",
+    "nuxt": "^4.7.1",
     "nuxt-auth-utils": "0.6.2",
     "nuxt-charts": "^2.2.4",
     "nuxt-email-renderer": "^2.11.0",
@@ -44,8 +44,8 @@
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
-    "oxfmt": "^0.80.0",
-    "oxlint": "^1.95.0",
+    "oxfmt": "^0.81.0",
+    "oxlint": "^1.96.0",
     "oxlint-tsgolint": "^7.0.2009",
     "typescript": "^6.0.3",
     "vue-tsc": "^3.3.9"
