@@ -10,7 +10,9 @@
     "thisMonth": "This month",
     "forecast": "Forecast",
     "main": "Main menu",
-    "add": "Add"
+    "add": "Add",
+    "notifications": "Notifications",
+    "you": "You"
   },
   "common": {
     "cancel": "Cancel",
@@ -360,7 +362,7 @@
     },
     "previousMonth": "Previous month",
     "nextMonth": "Next month",
-    "backToToday": "Back to this month",
+    "backToToday": "Current month",
     "figures": {
       "charged": "Charged this month",
       "charges": "{n} charge | {n} charges",

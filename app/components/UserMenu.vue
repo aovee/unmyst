@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import type { DropdownMenuItem } from '@nuxt/ui'
 
-defineProps<{
+const props = defineProps<{
   collapsed?: boolean
+  /** Compact trigger rendered in the mobile bottom navigation */
+  mobile?: boolean
 }>()
 
 const { loggedIn, user, clear } = useUserSession()
@@ -97,12 +99,34 @@ const items = computed<DropdownMenuItem[][]>(() => {
   <UDropdownMenu
     v-if="loggedIn && user"
     :items="items"
-    :content="{ align: 'center', collisionPadding: 12 }"
+    :content="
+      props.mobile
+        ? { side: 'top', align: 'end', sideOffset: 12, collisionPadding: 12 }
+        : { align: 'center', collisionPadding: 12 }
+    "
     :ui="{
-      content: collapsed ? 'w-48' : 'w-(--reka-dropdown-menu-trigger-width)'
+      content:
+        props.mobile || collapsed
+          ? 'w-48'
+          : 'w-(--reka-dropdown-menu-trigger-width)'
     }"
   >
     <UButton
+      v-if="props.mobile"
+      variant="ghost"
+      class="flex-col justify-center items-center"
+      :label="t('nav.you')"
+      :ui="{ label: 'text-[10px]/3 font-normal' }"
+      :avatar="{
+        src: user?.image ?? undefined,
+        alt: user?.name ?? undefined,
+        size: '2xs'
+      }"
+      color="neutral"
+    />
+
+    <UButton
+      v-else
       :avatar="user?.image ? { src: user.image } : undefined"
       :label="collapsed ? undefined : (user?.name ?? undefined)"
       :trailing-icon="collapsed ? undefined : 'i-lucide-chevrons-up-down'"

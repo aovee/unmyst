@@ -1,7 +1,7 @@
 // Chart segment colors, resolved from the static Tailwind theme. `unmyst` is
 // the brand primary; the rest are default palette hues for category slices.
 export const CHART_COLORS = [
-  'var(--color-unmyst-500)',
+  'var(--color-primary-500)',
   'var(--color-sky-500)',
   'var(--color-violet-500)',
   'var(--color-amber-500)',

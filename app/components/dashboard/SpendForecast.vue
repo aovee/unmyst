@@ -24,7 +24,7 @@ const forecast = computed(() =>
 const categories = computed<Record<string, BulletLegendItemInterface>>(() => ({
   amount: {
     name: t('dashboard.spendForecast.series'),
-    color: 'var(--color-unmyst-500)'
+    color: 'var(--color-primary-500)'
   }
 }))
 

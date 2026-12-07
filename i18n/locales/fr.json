@@ -10,7 +10,9 @@
     "thisMonth": "Ce mois-ci",
     "forecast": "Prévisions",
     "main": "Menu principal",
-    "add": "Ajouter"
+    "add": "Ajouter",
+    "notifications": "Notifications",
+    "you": "Vous"
   },
   "common": {
     "cancel": "Annuler",
@@ -360,7 +362,7 @@
     },
     "previousMonth": "Mois précédent",
     "nextMonth": "Mois suivant",
-    "backToToday": "Revenir au mois en cours",
+    "backToToday": "Mois en cours",
     "figures": {
       "charged": "Prélevé sur le mois",
       "charges": "{n} prélèvement | {n} prélèvements",

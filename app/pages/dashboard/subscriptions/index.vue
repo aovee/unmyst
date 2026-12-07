@@ -86,42 +86,101 @@ async function onDeleted() {
 </script>
 
 <template>
-  <div class="flex items-start gap-6">
-    <section class="flex min-w-0 flex-1 flex-col gap-4">
-      <div class="flex flex-wrap items-baseline gap-3">
-        <h1 class="font-title text-2xl font-bold text-highlighted">
-          {{ $t('subscriptions.title') }}
-        </h1>
-        <span class="text-muted">
-          {{
-            $t('subscriptions.summary', {
-              count: subs.length,
-              amount: formatCurrency(perMonth, currency, locale)
-            })
-          }}
-        </span>
-      </div>
+  <UDashboardPanel id="subscriptions-list">
+    <!-- <template #header>
+      <UDashboardNavbar
+        :title="$t('subscriptions.title')"
+        :ui="{
+          right: 'gap-3',
+          title: 'font-title text-xl'
+        }"
+      >
+        <template #leading>
+          <UDashboardSidebarCollapse />
+        </template>
 
-      <div class="flex flex-wrap items-end gap-2">
-        <UInput
-          v-model="searchTerm"
-          :loading="loading"
-          type="search"
-          icon="i-lucide-search"
-          :placeholder="$t('subscriptions.search')"
-          class="min-w-56 flex-1"
-          @update:model-value="onSearch"
-        />
-        <UFormField :label="$t('subscriptions.table.cycle')">
-          <USelect v-model="cycle" :items="cycleItems" class="w-40" />
-        </UFormField>
-        <UFormField :label="$t('subscriptions.filterStatus')">
-          <USelect v-model="status" :items="statusItems" class="w-40" />
-        </UFormField>
-        <SubscriptionAddDialog @saved="refresh">
-          <UButton icon="i-lucide-plus" :label="$t('nav.add')" />
-        </SubscriptionAddDialog>
-      </div>
+        <template #trailing>
+          <span class="text-muted text-sm mt-1">
+            •
+            {{
+              $t('subscriptions.summary', {
+                count: subs.length,
+                amount: formatCurrency(perMonth, currency, locale)
+              })
+            }}
+          </span>
+        </template>
+
+        <template #right>
+          <SubscriptionAddDialog @saved="refresh" />
+        </template>
+      </UDashboardNavbar>
+
+      <UDashboardToolbar :ui="{ left: 'gap-3', right: 'gap-3' }">
+        <template #left>
+          <UInput
+            v-model="searchTerm"
+            :loading="loading"
+            type="search"
+            icon="i-lucide-search"
+            :placeholder="$t('subscriptions.search')"
+            class="min-w-100 flex-1"
+            @update:model-value="onSearch"
+            variant="subtle"
+          />
+          <UFormField
+            :label="$t('subscriptions.table.cycle')"
+            orientation="horizontal"
+          >
+            <USelect
+              v-model="cycle"
+              :items="cycleItems"
+              class="w-40"
+              variant="subtle"
+            />
+          </UFormField>
+          <UFormField
+            :label="$t('subscriptions.filterStatus')"
+            orientation="horizontal"
+          >
+            <USelect
+              v-model="status"
+              :items="statusItems"
+              class="w-40"
+              variant="subtle"
+            />
+          </UFormField>
+        </template>
+      </UDashboardToolbar>
+    </template> -->
+
+    <template #body>
+      <DashboardHeader
+        content-align="center"
+        :title="$t('subscriptions.title')"
+        :subtitle="
+          $t('subscriptions.summary', {
+            count: subs.length,
+            amount: formatCurrency(perMonth, currency, locale)
+          })
+        "
+      >
+        <template #right>
+          <SubscriptionAddDialog @saved="refresh">
+            <UButton
+              icon="i-lucide-plus"
+              variant="outline"
+              class="rounded-full lg:hidden"
+              size="lg"
+            />
+            <UButton
+              icon="i-lucide-plus"
+              :label="$t('subscription.add.button.large')"
+              class="hidden lg:inline-flex"
+            />
+          </SubscriptionAddDialog>
+        </template>
+      </DashboardHeader>
 
       <SubscriptionTable
         :subscriptions="filtered"
@@ -130,22 +189,22 @@ async function onDeleted() {
       />
 
       <LogoAttribution />
-    </section>
+    </template>
 
     <!-- Detail side panel (wide screens) -->
-    <aside
-      v-if="selectedId"
-      class="sticky top-6 hidden w-[24rem] shrink-0 rounded-xl border border-default bg-default p-6 lg:block"
-      :aria-label="$t('subscription.detail.title')"
-    >
-      <SubscriptionDetail
-        :id="selectedId"
-        :key="selectedId"
-        closable
-        @close="closePanel"
-        @changed="refresh"
-        @deleted="onDeleted"
-      />
-    </aside>
-  </div>
+    <!-- <aside
+          v-if="selectedId"
+          class="sticky top-6 hidden w-[24rem] shrink-0 rounded-xl border border-default bg-default p-6 lg:block"
+          :aria-label="$t('subscription.detail.title')"
+        >
+          <SubscriptionDetail
+            :id="selectedId"
+            :key="selectedId"
+            closable
+            @close="closePanel"
+            @changed="refresh"
+            @deleted="onDeleted"
+          />
+        </aside> -->
+  </UDashboardPanel>
 </template>

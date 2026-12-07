@@ -1,11 +1,16 @@
 <script setup lang="ts">
+import { h, resolveComponent } from 'vue'
 import type { Subscription } from '~~/server/db/schema'
+import type { TableColumn, TableRow } from '@nuxt/ui'
 
 const props = defineProps<{
   subscriptions: Subscription[]
   selectedId?: string | null
 }>()
 const emit = defineEmits<{ select: [id: string] }>()
+
+const UButton = resolveComponent('UButton')
+const UAvatar = resolveComponent('UAvatar')
 
 const locale = useLocale()
 const { t } = useI18n()
@@ -78,99 +83,104 @@ const total = computed(() =>
   props.subscriptions.reduce((n, s) => n + levelled(s), 0)
 )
 const currency = computed(() => props.subscriptions[0]?.currency ?? 'EUR')
+
+const columns: TableColumn<Subscription>[] = [
+  {
+    accessorKey: 'service',
+    header: $t('subscription.table.service'),
+    cell: ({ row }) => {
+      return h(
+        UButton,
+        {
+          variant: 'ghost',
+          color: 'neutral',
+          class:
+            row.original.status === 'canceled' ? 'line-through opacity-60' : '',
+          onClick: () => emit('select', row.original.id)
+        },
+        () => {
+          return [
+            h(UAvatar, {
+              src: logoUrl(row.original.service) ?? undefined,
+              text: row.original.service.trim().charAt(0).toUpperCase() || '?',
+              alt: row.original.service,
+              size: 'xs',
+              class: 'shrink-0 rounded-md bg-muted'
+            }),
+            row.original.service
+          ]
+        }
+      )
+    }
+  },
+  {
+    accessorKey: 'category',
+    header: $t('subscriptions.table.category'),
+    cell: ({ row }) => {
+      return h('span', { class: 'text-toned' }, row.original.category ?? '—')
+    }
+  },
+  {
+    accessorKey: 'amount',
+    header: $t('subscriptions.table.amount'),
+    cell: ({ row }) => {
+      return h(
+        'span',
+        { class: 'font-numbers text-right' },
+        money(row.original.amount, row.original)
+      )
+    }
+  },
+  {
+    accessorKey: 'cycle',
+    header: $t('subscriptions.table.cycle'),
+    cell: ({ row }) => {
+      return h('span', { class: 'text-toned' }, cycleLabel(row.original))
+    }
+  },
+  {
+    accessorKey: 'perMonth',
+    header: $t('subscription.table.perMonth'),
+    cell: ({ row }) => {
+      const isLevelled = levelled(row.original) > 0
+
+      return h(
+        'span',
+        { class: `text-right font-numbers ${isLevelled ? 'text-muted' : ''}` },
+        isLevelled ? money(levelled(row.original), row.original) : '—'
+      )
+    },
+    footer: ({ column }) => {
+      if (props.subscriptions.length === 0) return ''
+
+      const total = column
+        .getFacetedRowModel()
+        .rows.reduce(
+          (acc: number, row: TableRow<Subscription>) =>
+            acc + levelled(row.original),
+          0
+        )
+
+      return `Total: ${money(total, props.subscriptions[0]!)}`
+    }
+  },
+  {
+    accessorKey: 'renews',
+    header: $t('subscription.table.renews'),
+    cell: ({ row }) => nextLabel(row.original)
+  },
+  {
+    accessorKey: 'status',
+    header: $t('subscriptions.filterStatus'),
+    cell: ({ row }) => {
+      const s = status(row.original)
+
+      return h('span', { class: s.class }, s.text)
+    }
+  }
+]
 </script>
 
 <template>
-  <div class="overflow-x-auto rounded-xl border border-default bg-default">
-    <table class="w-full min-w-[46rem] border-collapse text-sm">
-      <thead>
-        <tr class="bg-muted/60 text-left text-xs text-muted">
-          <th class="px-3.5 py-2.5 font-semibold">
-            {{ $t('subscription.table.service') }}
-          </th>
-          <th class="px-3.5 py-2.5 font-semibold">
-            {{ $t('subscriptions.table.category') }}
-          </th>
-          <th class="px-3.5 py-2.5 text-right font-semibold">
-            {{ $t('subscriptions.table.amount') }}
-          </th>
-          <th class="px-3.5 py-2.5 font-semibold">
-            {{ $t('subscriptions.table.cycle') }}
-          </th>
-          <th class="px-3.5 py-2.5 text-right font-semibold">
-            {{ $t('subscription.table.perMonth') }}
-          </th>
-          <th class="px-3.5 py-2.5 font-semibold">
-            {{ $t('subscription.table.renews') }}
-          </th>
-          <th class="px-3.5 py-2.5 font-semibold">
-            {{ $t('subscriptions.filterStatus') }}
-          </th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr
-          v-for="s in subscriptions"
-          :key="s.id"
-          class="cursor-pointer border-t border-default transition-colors"
-          :class="
-            s.id === selectedId
-              ? 'bg-primary-50 dark:bg-primary-900'
-              : 'hover:bg-muted/50'
-          "
-          @click="emit('select', s.id)"
-        >
-          <td class="px-3.5 py-2.5">
-            <!-- The real control for keyboards; the row click is a shortcut. -->
-            <button
-              type="button"
-              class="flex cursor-pointer items-center gap-2.5 text-left font-medium text-highlighted focus-visible:outline-2 focus-visible:outline-primary"
-              :class="{ 'line-through opacity-60': s.status === 'canceled' }"
-              @click.stop="emit('select', s.id)"
-            >
-              <UAvatar
-                :src="logoUrl(s.service) ?? undefined"
-                :text="s.service.trim().charAt(0).toUpperCase() || '?'"
-                :alt="s.service"
-                size="xs"
-                class="shrink-0 rounded-md bg-muted"
-              />
-              {{ s.service }}
-            </button>
-          </td>
-          <td class="px-3.5 py-2.5 text-toned">{{ s.category ?? '—' }}</td>
-          <td class="px-3.5 py-2.5 text-right font-numbers">
-            {{ money(s.amount, s) }}
-          </td>
-          <td class="px-3.5 py-2.5 text-toned">{{ cycleLabel(s) }}</td>
-          <td
-            class="px-3.5 py-2.5 text-right font-numbers"
-            :class="levelled(s) ? '' : 'text-muted'"
-          >
-            {{ levelled(s) ? money(levelled(s), s) : '—' }}
-          </td>
-          <td class="px-3.5 py-2.5">{{ nextLabel(s) }}</td>
-          <td class="px-3.5 py-2.5" :class="status(s).class">
-            {{ status(s).text }}
-          </td>
-        </tr>
-        <tr v-if="!subscriptions.length">
-          <td colspan="7" class="px-3.5 py-10 text-center text-muted">
-            {{ $t('subscription.table.empty') }}
-          </td>
-        </tr>
-      </tbody>
-      <tfoot v-if="subscriptions.length">
-        <tr class="border-t border-accented font-semibold">
-          <td class="px-3.5 py-2.5" colspan="4">
-            {{ $t('subscriptions.table.total') }}
-          </td>
-          <td class="px-3.5 py-2.5 text-right font-numbers text-primary">
-            {{ formatCurrency(total, currency, locale) }}
-          </td>
-          <td colspan="2" />
-        </tr>
-      </tfoot>
-    </table>
-  </div>
+  <UTable sticky :data="subscriptions" :columns="columns" class="flex-1" />
 </template>
