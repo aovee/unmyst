@@ -1,43 +1,63 @@
 <script setup lang="ts">
+import type { Subscription } from '~~/server/db/schema'
+
 definePageMeta({ layout: 'dashboard' })
 
 const route = useRoute()
-const router = useRouter()
 const { t } = useI18n()
 const localePath = useLocalePath()
 
 const id = computed(() => route.params.id as string)
 
-useHead({ title: () => t('subscription.detail.title') })
+useHead({ title: () => t('subscription.edit.title') })
 
-// Changes here also refresh the shared list behind every other view.
-function onChanged() {
-  refreshNuxtData('subscriptions')
-}
+const { data, error } = await useFetch<{ subscription: Subscription }>(
+  () => `/api/subscriptions/${id.value}`,
+  { key: () => `subscription-edit-${id.value}` }
+)
 
-async function onDeleted() {
-  await refreshNuxtData('subscriptions')
-  router.push(localePath('/dashboard/subscriptions'))
+const subscription = computed(() => data.value?.subscription ?? null)
+
+// Saved: refresh the shared list, then back to it.
+async function onSuccess() {
+  await Promise.all([
+    refreshNuxtData('subscriptions'),
+    refreshNuxtData(`subscription-detail-${id.value}`)
+  ])
+  await navigateTo(localePath('/dashboard/subscriptions'))
 }
 </script>
 
 <template>
-  <div class="flex flex-col gap-4">
-    <UButton
-      :to="localePath('/dashboard/subscriptions')"
-      icon="i-lucide-arrow-left"
-      color="neutral"
-      variant="ghost"
-      class="self-start"
-      :label="$t('subscription.detail.back')"
-    />
-    <UCard variant="outline" :ui="{ body: 'p-6 sm:p-8' }">
-      <SubscriptionDetail
-        :id="id"
-        :key="id"
-        @changed="onChanged"
-        @deleted="onDeleted"
-      />
-    </UCard>
-  </div>
+  <UDashboardPanel id="subscription-edit">
+    <template #body>
+      <DashboardHeader
+        :title="$t('subscription.edit.title')"
+        :description="$t('subscription.edit.description')"
+      >
+        <template #right>
+          <UButton
+            variant="outline"
+            icon="i-lucide-chevron-left"
+            color="neutral"
+            :label="$t('common.cancel')"
+            :to="localePath('/dashboard/subscriptions')"
+          />
+        </template>
+      </DashboardHeader>
+
+      <p v-if="error || !subscription" class="text-muted">
+        {{ $t('subscription.detail.notFound') }}
+      </p>
+
+      <div v-else class="max-w-2xl">
+        <!-- Keyed: the form reads the subscription once, at setup. -->
+        <SubscriptionForm
+          :key="subscription.id"
+          :subscription="subscription"
+          @success="onSuccess"
+        />
+      </div>
+    </template>
+  </UDashboardPanel>
 </template>

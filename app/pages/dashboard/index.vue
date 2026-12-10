@@ -143,19 +143,22 @@ function day(date: Date): string {
           </template>
 
           <template #right>
-            <SubscriptionAddDialog @saved="refresh">
-              <UButton
-                icon="i-lucide-plus"
-                variant="outline"
-                size="lg"
-                class="rounded-full lg:hidden"
-              />
-              <UButton
-                icon="i-lucide-plus"
-                :label="$t('subscription.add.button')"
-                class="hidden lg:inline-flex"
-              />
-            </SubscriptionAddDialog>
+            <UButton
+              icon="i-lucide-plus"
+              variant="outline"
+              size="lg"
+              color="primary"
+              class="rounded-full lg:hidden"
+              to="/dashboard/subscriptions/new"
+            />
+            <UButton
+              variant="outline"
+              icon="i-lucide-plus"
+              color="primary"
+              :label="$t('subscription.add.button')"
+              class="hidden lg:inline-flex"
+              to="/dashboard/subscriptions/new"
+            />
           </template>
         </DashboardHeader>
 

@@ -12,7 +12,8 @@
     "main": "Main menu",
     "add": "Add",
     "notifications": "Notifications",
-    "you": "You"
+    "you": "You",
+    "newSub": "New Subscription"
   },
   "common": {
     "cancel": "Cancel",
@@ -423,7 +424,7 @@
       "amount": "Amount",
       "cycle": "Cycle",
       "sharedBy": "shared by {n}",
-      "total": "Total, billing subscriptions"
+      "total": "Total, billing subscriptions: {amount} / month"
     }
   },
   "subscription": {
@@ -439,6 +440,7 @@
     "delete": {
       "title": "Warning",
       "description": "Are you sure you want to delete this subscription? This action cannot be undone.",
+      "confirm": "Delete subscription",
       "success": "Subscription deleted",
       "error": "Could not delete. Please try again."
     },
@@ -470,6 +472,7 @@
       "sharedYes": "Yes, {n} people · your share {amount}",
       "sharedNo": "No",
       "totalPaidSince": "Paid since {date}",
+      "overview": "Overview",
       "close": "Close"
     },
     "history": {

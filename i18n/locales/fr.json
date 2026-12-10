@@ -12,7 +12,8 @@
     "main": "Menu principal",
     "add": "Ajouter",
     "notifications": "Notifications",
-    "you": "Vous"
+    "you": "Vous",
+    "newSub": "Nouvel abonnement"
   },
   "common": {
     "cancel": "Annuler",
@@ -423,7 +424,7 @@
       "amount": "Montant",
       "cycle": "Cycle",
       "sharedBy": "à {n}",
-      "total": "Total, abonnements facturés"
+      "total": "Total, abonnements facturés : {amount} / mois"
     }
   },
   "subscription": {
@@ -439,6 +440,7 @@
     "delete": {
       "title": "Attention",
       "description": "Voulez-vous vraiment supprimer cet abonnement ? Cette action est irréversible.",
+      "confirm": "Supprimer l'abonnement",
       "success": "Abonnement supprimé",
       "error": "Suppression impossible. Veuillez réessayer."
     },
@@ -470,6 +472,7 @@
       "sharedYes": "Oui, à {n} · votre part {amount}",
       "sharedNo": "Non",
       "totalPaidSince": "Payé depuis le {date}",
+      "overview": "Aperçu",
       "close": "Fermer"
     },
     "history": {

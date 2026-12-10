@@ -114,7 +114,7 @@ onMounted(async () => {
             <UBadge
               v-if="unread.length"
               :label="unread.length"
-              color="neutral"
+              color="primary"
               variant="subtle"
               size="sm"
             />

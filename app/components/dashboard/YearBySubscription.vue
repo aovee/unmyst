@@ -45,7 +45,7 @@ const rows = computed(() => {
         class="grid grid-cols-[minmax(0,10rem)_1fr_auto] items-center gap-3 text-sm"
       >
         <NuxtLink
-          :to="localePath(`/dashboard/subscriptions/${r.sub.id}`)"
+          :to="localePath('/dashboard/subscriptions')"
           class="flex min-w-0 items-center gap-2 hover:text-primary"
         >
           <UAvatar

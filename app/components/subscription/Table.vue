@@ -2,15 +2,29 @@
 import { h, resolveComponent } from 'vue'
 import type { Subscription } from '~~/server/db/schema'
 import type { TableColumn, TableRow } from '@nuxt/ui'
+import type { TableMeta, Row } from '@tanstack/table-core'
 
 const props = defineProps<{
   subscriptions: Subscription[]
-  selectedId?: string | null
 }>()
-const emit = defineEmits<{ select: [id: string] }>()
+
+const emit = defineEmits<{
+  (e: 'pause', id: string): void
+  (e: 'changed'): void
+  (e: 'delete', id: string): void
+}>()
+
+const openId = ref<string | null>(null)
+const expanded = computed(() => (openId.value ? { [openId.value]: true } : {}))
+
+function close() {
+  openId.value = null
+}
 
 const UButton = resolveComponent('UButton')
 const UAvatar = resolveComponent('UAvatar')
+const UBadge = resolveComponent('UBadge')
+const UDropdownMenu = resolveComponent('UDropdownMenu')
 
 const locale = useLocale()
 const { t } = useI18n()
@@ -44,8 +58,11 @@ function nextLabel(s: Subscription): string {
   }).format(date)
 }
 
-// Plain status wording; warning colour only when money is about to move.
-function status(s: Subscription): { text: string; class: string } {
+function status(s: Subscription): {
+  text: string
+  class: string
+  color: string
+} {
   if (s.status === 'paused') {
     return {
       text: s.resumeAt
@@ -53,7 +70,8 @@ function status(s: Subscription): { text: string; class: string } {
             date: formatDate(new Date(s.resumeAt), locale.value)
           })
         : t('subscription.status.paused'),
-      class: 'text-muted'
+      class: 'text-muted',
+      color: 'warning'
     }
   }
   if (s.status === 'canceled') {
@@ -63,7 +81,8 @@ function status(s: Subscription): { text: string; class: string } {
             date: formatDate(new Date(s.canceledAt), locale.value)
           })
         : t('subscription.status.canceled'),
-      class: 'text-muted'
+      class: 'text-muted',
+      color: 'error'
     }
   }
   if (isInTrial(s)) {
@@ -73,16 +92,16 @@ function status(s: Subscription): { text: string; class: string } {
         left === 0
           ? t('subscription.trial.endsToday')
           : t('subscription.trial.daysLeft', left),
-      class: s.automaticConversion ? 'text-warning' : 'text-toned'
+      class: s.automaticConversion ? 'text-warning' : 'text-toned',
+      color: s.automaticConversion ? 'warning' : 'success'
     }
   }
-  return { text: t('subscription.status.active'), class: 'text-toned' }
+  return {
+    text: t('subscription.status.active'),
+    class: 'text-toned',
+    color: 'success'
+  }
 }
-
-const total = computed(() =>
-  props.subscriptions.reduce((n, s) => n + levelled(s), 0)
-)
-const currency = computed(() => props.subscriptions[0]?.currency ?? 'EUR')
 
 const columns: TableColumn<Subscription>[] = [
   {
@@ -90,13 +109,12 @@ const columns: TableColumn<Subscription>[] = [
     header: $t('subscription.table.service'),
     cell: ({ row }) => {
       return h(
-        UButton,
+        'div',
         {
-          variant: 'ghost',
-          color: 'neutral',
-          class:
+          class: [
             row.original.status === 'canceled' ? 'line-through opacity-60' : '',
-          onClick: () => emit('select', row.original.id)
+            'flex items-end gap-1 py-1 text-default'
+          ]
         },
         () => {
           return [
@@ -105,9 +123,14 @@ const columns: TableColumn<Subscription>[] = [
               text: row.original.service.trim().charAt(0).toUpperCase() || '?',
               alt: row.original.service,
               size: 'xs',
-              class: 'shrink-0 rounded-md bg-muted'
+              class: 'shrink-0 rounded-md bg-muted mr-1'
             }),
-            row.original.service
+            row.original.service,
+            h(
+              'span',
+              { class: 'text-muted text-xs' },
+              row.original.description ? ` (${row.original.description})` : ''
+            )
           ]
         }
       )
@@ -150,18 +173,10 @@ const columns: TableColumn<Subscription>[] = [
         isLevelled ? money(levelled(row.original), row.original) : '—'
       )
     },
-    footer: ({ column }) => {
-      if (props.subscriptions.length === 0) return ''
-
-      const total = column
-        .getFacetedRowModel()
-        .rows.reduce(
-          (acc: number, row: TableRow<Subscription>) =>
-            acc + levelled(row.original),
-          0
-        )
-
-      return `Total: ${money(total, props.subscriptions[0]!)}`
+    meta: {
+      class: {
+        th: 'min-w-30'
+      }
     }
   },
   {
@@ -175,12 +190,158 @@ const columns: TableColumn<Subscription>[] = [
     cell: ({ row }) => {
       const s = status(row.original)
 
-      return h('span', { class: s.class }, s.text)
+      return h(UBadge, {
+        color: s.color,
+        label: s.text,
+        variant: 'outline'
+      })
+    }
+  },
+  {
+    id: 'actions',
+    meta: {
+      class: {
+        td: 'text-right'
+      }
+    },
+    cell: ({ row }) => {
+      return h(
+        UDropdownMenu,
+        {
+          content: {
+            align: 'end'
+          },
+          items: getRowItems(row),
+          'aria-label': 'Actions dropdown'
+        },
+        () =>
+          h(UButton, {
+            icon: 'i-lucide-ellipsis-vertical',
+            color: 'neutral',
+            variant: 'ghost',
+            'aria-label': 'Actions dropdown'
+          })
+      )
     }
   }
 ]
+
+const localePath = useLocalePath()
+
+const { resume, reactivate } = useSubscriptionLifecycle()
+async function onPause(id: string) {
+  emit('pause', id)
+}
+async function onResume(id: string) {
+  await resume(id)
+  emit('changed')
+}
+async function onReactivate(id: string) {
+  await reactivate(id)
+  emit('changed')
+}
+async function onDelete(id: string) {
+  emit('delete', id)
+}
+
+function getRowItems(row: Row<Subscription>) {
+  const status = row.original.status
+  const ui = {
+    item: 'items-center text-xs',
+    itemLabel: 'text-xs',
+    itemLeadingIcon: 'size-3'
+  }
+  return [
+    {
+      ui,
+      type: 'label',
+      label: 'Actions'
+    },
+    {
+      ui,
+      label: $t('common.edit'),
+      icon: 'i-lucide-pencil',
+      to: localePath(`/dashboard/subscriptions/${row.original.id}`)
+    },
+    {
+      ui,
+      label:
+        status === 'active'
+          ? $t('subscription.pause.action')
+          : status === 'paused'
+            ? $t('subscription.resume.action')
+            : $t('subscription.reactivate.action'),
+      icon:
+        status === 'active'
+          ? 'i-lucide-pause'
+          : status === 'paused'
+            ? 'i-lucide-play'
+            : 'i-lucide-rotate-ccw',
+      onSelect: () => {
+        if (status === 'active') {
+          onPause(row.original.id)
+        } else if (status === 'paused') {
+          onResume(row.original.id)
+        } else {
+          onReactivate(row.original.id)
+        }
+      }
+    },
+    {
+      ui: {
+        ...ui,
+        itemLeadingIcon: 'size-3 text-error'
+      },
+      label: $t('common.delete'),
+      icon: 'i-lucide-trash-2',
+      onSelect: () => {
+        onDelete(row.original.id)
+      }
+    }
+  ]
+}
+
+const meta: TableMeta<Subscription> = {
+  class: {
+    tr: (row: Row<Subscription>) => {
+      if (row.original.id === openId.value) {
+        return 'bg-elevated'
+      }
+      if (row.original.status === 'canceled') {
+        return 'bg-error/10'
+      }
+      if (row.original.status === 'paused') {
+        return 'bg-warning/10'
+      }
+      return ''
+    }
+  }
+}
+
+function onSelect(_e: Event, row: TableRow<Subscription>) {
+  openId.value = row.original.id === openId.value ? null : row.original.id
+}
 </script>
 
 <template>
-  <UTable sticky :data="subscriptions" :columns="columns" class="flex-1" />
+  <UTable
+    sticky
+    :data="subscriptions"
+    :columns="columns"
+    :meta="meta"
+    :expanded="expanded"
+    :get-row-id="(s: Subscription) => s.id"
+    class="flex-1"
+    :ui="{
+      tr: 'hover:cursor-pointer data-[expanded=true]:bg-primary-500/20',
+      separator: 'bg-primary-500',
+      th: 'py-1',
+      td: 'px-4 py-1'
+    }"
+    @select="onSelect"
+  >
+    <template #expanded="{ row }">
+      <slot name="expanded" :subscription="row.original" :close="close" />
+    </template>
+  </UTable>
 </template>
