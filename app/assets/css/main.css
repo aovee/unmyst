@@ -1,13 +1,14 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
-@import "@nuxt/ui";
+@import '@nuxt/ui';
 
 @theme {
   --font-sans: 'Geist', sans-serif;
   --font-mono: 'Fira Code', monospace;
 }
 
-:root, .light {
+:root,
+.light {
   --ui-bg-muted: var(--ui-color-neutral-100);
   --ui-bg-elevated: var(--ui-color-neutral-100);
   --ui-bg-accented: var(--ui-color-neutral-200);
@@ -33,7 +34,7 @@
   .no-scrollbar::-webkit-scrollbar {
     display: none;
   }
-  
+
   /* Hide scrollbar for IE, Edge and Firefox */
   .no-scrollbar {
     -ms-overflow-style: none;
