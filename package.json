@@ -50,5 +50,5 @@
     "typescript": "^6.0.3",
     "vue-tsc": "^3.4.0"
   },
-  "packageManager": "pnpm@12.25.1"
+  "packageManager": "pnpm@12.28.0"
 }
