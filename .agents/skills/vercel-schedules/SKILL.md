@@ -288,12 +288,10 @@ await Schedules.create({
 try {
   await Schedules.create({/* ... */})
 } catch (error) {
-  if (
-    !(
-      error instanceof SchedulesApiError &&
-      error.code === 'schedule_already_exists'
-    )
-  )
+  if (!(
+    error instanceof SchedulesApiError &&
+    error.code === 'schedule_already_exists'
+  ))
     throw error
 }
 ```
