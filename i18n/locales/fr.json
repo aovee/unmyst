@@ -10,7 +10,10 @@
     "thisMonth": "Ce mois-ci",
     "forecast": "Prévisions",
     "main": "Menu principal",
-    "add": "Ajouter"
+    "add": "Ajouter",
+    "notifications": "Notifications",
+    "you": "Vous",
+    "newSub": "Nouvel abonnement"
   },
   "common": {
     "cancel": "Annuler",
@@ -360,7 +363,7 @@
     },
     "previousMonth": "Mois précédent",
     "nextMonth": "Mois suivant",
-    "backToToday": "Revenir au mois en cours",
+    "backToToday": "Mois en cours",
     "figures": {
       "charged": "Prélevé sur le mois",
       "charges": "{n} prélèvement | {n} prélèvements",
@@ -421,7 +424,7 @@
       "amount": "Montant",
       "cycle": "Cycle",
       "sharedBy": "à {n}",
-      "total": "Total, abonnements facturés"
+      "total": "Total, abonnements facturés : {amount} / mois"
     }
   },
   "subscription": {
@@ -437,6 +440,7 @@
     "delete": {
       "title": "Attention",
       "description": "Voulez-vous vraiment supprimer cet abonnement ? Cette action est irréversible.",
+      "confirm": "Supprimer l'abonnement",
       "success": "Abonnement supprimé",
       "error": "Suppression impossible. Veuillez réessayer."
     },
@@ -468,6 +472,7 @@
       "sharedYes": "Oui, à {n} · votre part {amount}",
       "sharedNo": "Non",
       "totalPaidSince": "Payé depuis le {date}",
+      "overview": "Aperçu",
       "close": "Fermer"
     },
     "history": {

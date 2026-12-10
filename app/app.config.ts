@@ -1,8 +1,8 @@
 export default defineAppConfig({
   ui: {
     colors: {
-      primary: 'unmyst',
-      neutral: 'mist'
+      primary: 'teal',
+      neutral: 'neutral'
     },
     card: {
       slots: {
@@ -11,20 +11,21 @@ export default defineAppConfig({
       variants: {
         variant: {
           outline: {
-            // Cards sit white on the shell's muted ground.
             root: 'bg-default'
           }
         }
       }
     },
-    navigationMenu: {
+    dashboardPanel: {
       slots: {
-        linkLeadingIcon: 'size-4'
-      },
+        body: 'pb-28 sm:px-8 lg:pb-12'
+      }
+    },
+    navigationMenu: {
       variants: {
         active: {
           false: {
-            link: 'text-toned'
+            link: 'text-toned hover:bg-muted'
           }
         }
       },
@@ -34,12 +35,62 @@ export default defineAppConfig({
           variant: 'pill',
           active: true,
           class: {
-            link: 'before:bg-primary text-inverted dark:before:bg-primary-800 dark:text-primary',
+            link: 'before:bg-primary-50 text-primary-800 dark:before:bg-primary-900 dark:text-primary-100 font-semibold',
             linkLeadingIcon:
               'text-inverted group-data-[state=open]:text-inverted dark:text-primary dark:group-data-[state=open]:text-primary'
           }
         }
       ]
+    },
+    input: {
+      defaultVariants: {
+        variant: 'subtle'
+      }
+    },
+    select: {
+      defaultVariants: {
+        variant: 'subtle'
+      }
+    },
+    textarea: {
+      defaultVariants: {
+        variant: 'subtle'
+      }
+    },
+    selectMenu: {
+      defaultVariants: {
+        variant: 'subtle'
+      }
+    },
+    inputMenu: {
+      defaultVariants: {
+        variant: 'subtle'
+      }
+    },
+    inputNumber: {
+      defaultVariants: {
+        variant: 'subtle'
+      }
+    },
+    inputTags: {
+      defaultVariants: {
+        variant: 'subtle'
+      }
+    },
+    inputDate: {
+      defaultVariants: {
+        variant: 'subtle'
+      }
+    },
+    inputTime: {
+      defaultVariants: {
+        variant: 'subtle'
+      }
+    },
+    pinInput: {
+      defaultVariants: {
+        variant: 'subtle'
+      }
     }
   }
 })

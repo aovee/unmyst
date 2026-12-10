@@ -26,7 +26,7 @@ const points = computed(() => {
 const categories = computed<Record<string, BulletLegendItemInterface>>(() => ({
   amount: {
     name: t('forecast.cumulative.series'),
-    color: 'var(--color-unmyst-500)'
+    color: 'var(--color-primary-500)'
   }
 }))
 

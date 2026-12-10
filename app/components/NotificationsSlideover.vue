@@ -110,7 +110,7 @@ const items = computed(() =>
       <ul v-else class="-mx-3 flex flex-col">
         <li v-for="n in items" :key="n.id">
           <NuxtLink
-            :to="localePath(`/dashboard/subscriptions/${n.subscriptionId}`)"
+            :to="localePath('/dashboard/subscriptions')"
             class="flex items-start gap-3 rounded-lg px-3 py-3 transition-colors hover:bg-muted"
             @click="isNotificationsSlideoverOpen = false"
           >

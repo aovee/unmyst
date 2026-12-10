@@ -64,7 +64,7 @@ function when(inDays: number): string {
   return t('relative.inDays', inDays)
 }
 
-const figures = computed(() => [
+const figures = computed<Figure[]>(() => [
   {
     label: t('dashboard.figures.charged', { month: monthLabel.value }),
     value: money(total.value),
@@ -98,149 +98,155 @@ function day(date: Date): string {
 </script>
 
 <template>
-  <div class="flex flex-col gap-6">
-    <!-- Month picker -->
-    <div class="flex flex-wrap items-center gap-3">
-      <UButton
-        icon="i-lucide-chevron-left"
-        color="neutral"
-        variant="outline"
-        square
-        :aria-label="$t('dashboard.previousMonth')"
-        @click="goTo(offset - 1)"
-      />
-      <h1
-        class="relative inline-grid min-w-44 font-title text-2xl font-bold text-highlighted"
-        aria-live="polite"
-      >
-        <Transition :name="`month-${direction}`">
-          <span :key="monthKey">{{ monthLabel }}</span>
-        </Transition>
-      </h1>
-      <UButton
-        icon="i-lucide-chevron-right"
-        color="neutral"
-        variant="outline"
-        square
-        :aria-label="$t('dashboard.nextMonth')"
-        @click="goTo(offset + 1)"
-      />
-      <UButton
-        v-if="offset !== 0"
-        color="neutral"
-        variant="ghost"
-        :label="$t('dashboard.backToToday')"
-        @click="goTo(0)"
-      />
-      <div class="flex-1" />
-      <div class="hidden lg:block">
-        <SubscriptionAddDialog @saved="refresh">
-          <UButton
-            icon="i-lucide-plus"
-            :label="$t('subscription.add.button')"
-          />
-        </SubscriptionAddDialog>
-      </div>
-    </div>
-
-    <!-- Four figures -->
-    <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
-      <div
-        v-for="f in figures"
-        :key="f.label"
-        class="flex min-w-0 flex-col rounded-xl border border-default bg-default px-4 py-3.5"
-      >
-        <span class="text-[13px] text-muted">{{ f.label }}</span>
-        <!-- Only values that change with the month animate. -->
-        <span class="relative inline-grid">
-          <Transition :name="`month-${direction}`">
-            <span
-              :key="f.value"
-              class="font-numbers text-xl sm:text-2xl"
-              :class="f.lead ? 'text-primary' : 'text-highlighted'"
-            >
-              {{ f.value }}
-            </span>
-          </Transition>
-        </span>
-        <span class="relative inline-grid">
-          <Transition :name="`month-${direction}`">
-            <span :key="f.caption" class="truncate text-xs text-muted">{{
-              f.caption
-            }}</span>
-          </Transition>
-        </span>
-      </div>
-    </div>
-
-    <!-- Calendar + the month's charges in order. The leaving month is laid
-         over the arriving one so the page below doesn't jump. -->
-    <div class="relative overflow-x-clip">
-      <Transition :name="`month-${direction}`">
-        <div :key="monthKey" class="flex flex-wrap items-start gap-5">
-          <DashboardMonthCalendar
-            :month="month"
-            :charges="charges"
-            class="hidden min-w-0 flex-[999_1_36rem] md:block"
-          />
-
-          <section
-            class="flex min-w-0 flex-[1_1_18rem] flex-col rounded-xl border border-default bg-default px-4 py-3"
-          >
-            <h2 class="mb-1 text-[15px] font-semibold text-highlighted">
-              {{ $t('dashboard.monthList.title', { month: monthLabel }) }}
-            </h2>
-            <div
-              v-for="c in charges"
-              :key="`${c.sub.id}-${c.date.toISOString()}`"
-              class="flex items-baseline gap-3 border-t border-muted py-2 text-sm"
-            >
-              <span class="w-7 font-numbers text-[13px] text-muted">{{
-                day(c.date)
-              }}</span>
-              <span class="min-w-0 flex-1 truncate">
-                {{ c.sub.service }}
-                <span v-if="isInTrial(c.sub)" class="text-xs text-warning">
-                  {{ $t('dashboard.monthList.trialEnd') }}
-                </span>
-                <span v-else-if="isShared(c.sub)" class="text-xs text-muted">
-                  {{ $t('dashboard.monthList.yourShare') }}
-                </span>
-              </span>
-              <span class="font-numbers">{{
-                money(c.amount, c.sub.currency)
-              }}</span>
+  <UDashboardPanel id="dashboard">
+    <template #body>
+      <div class="flex flex-col gap-6">
+        <DashboardHeader>
+          <template #left>
+            <div class="flex flex-col lg:flex-row gap-2">
+              <div class="flex justify-start items-center gap-3">
+                <UButton
+                  icon="i-lucide-chevron-left"
+                  color="neutral"
+                  variant="outline"
+                  square
+                  :aria-label="$t('dashboard.previousMonth')"
+                  @click="goTo(offset - 1)"
+                />
+                <h1
+                  class="relative inline-grid min-w-44 font-title text-2xl font-bold text-highlighted"
+                  aria-live="polite"
+                >
+                  <Transition :name="`month-${direction}`">
+                    <span :key="monthKey">{{ monthLabel }}</span>
+                  </Transition>
+                </h1>
+                <UButton
+                  icon="i-lucide-chevron-right"
+                  color="neutral"
+                  variant="outline"
+                  square
+                  :aria-label="$t('dashboard.nextMonth')"
+                  @click="goTo(offset + 1)"
+                />
+              </div>
+              <div>
+                <UButton
+                  v-if="offset !== 0"
+                  color="neutral"
+                  variant="soft"
+                  :label="$t('dashboard.backToToday')"
+                  @click="goTo(0)"
+                />
+              </div>
             </div>
-            <p
-              v-if="!charges.length"
-              class="border-t border-muted py-3 text-sm text-muted"
-            >
-              {{ $t('dashboard.monthList.empty') }}
-            </p>
-            <div
-              class="flex justify-between border-t border-accented pt-2.5 font-semibold"
-            >
-              <span>{{ $t('dashboard.monthList.total') }}</span>
-              <span class="font-numbers text-primary">{{ money(total) }}</span>
-            </div>
-          </section>
+          </template>
+
+          <template #right>
+            <UButton
+              icon="i-lucide-plus"
+              variant="outline"
+              size="lg"
+              color="primary"
+              class="rounded-full lg:hidden"
+              to="/dashboard/subscriptions/new"
+            />
+            <UButton
+              variant="outline"
+              icon="i-lucide-plus"
+              color="primary"
+              :label="$t('subscription.add.button')"
+              class="hidden lg:inline-flex"
+              to="/dashboard/subscriptions/new"
+            />
+          </template>
+        </DashboardHeader>
+
+        <!-- Four figures -->
+        <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <DashboardFigureCard
+            v-for="f in figures"
+            :key="f.label"
+            :figure="f"
+            :direction="direction"
+          />
         </div>
-      </Transition>
-    </div>
 
-    <!-- Category split + things to check -->
-    <div class="flex flex-wrap items-start gap-5">
-      <DashboardCategoryBreakdown
-        :subscriptions="activeSubs"
-        class="min-w-0 flex-[1_1_22rem]"
-      />
-      <DashboardToCheck
-        :subscriptions="subs"
-        class="min-w-0 flex-[1_1_22rem]"
-        @refresh="refresh"
-      />
-    </div>
-  </div>
+        <!-- Calendar + the month's charges in order. The leaving month is laid
+            over the arriving one so the page below doesn't jump. -->
+        <div class="relative overflow-x-clip">
+          <Transition :name="`month-${direction}`">
+            <div :key="monthKey" class="flex flex-wrap items-start gap-5">
+              <DashboardMonthCalendar
+                :month="month"
+                :charges="charges"
+                class="hidden min-w-0 flex-[999_1_36rem] md:block"
+              />
+
+              <section
+                class="flex min-w-0 flex-[1_1_18rem] flex-col rounded-xl border border-default bg-default px-4 py-3"
+              >
+                <h2 class="mb-1 text-[15px] font-semibold text-highlighted">
+                  {{ $t('dashboard.monthList.title', { month: monthLabel }) }}
+                </h2>
+                <div
+                  v-for="c in charges"
+                  :key="`${c.sub.id}-${c.date.toISOString()}`"
+                  class="flex items-baseline gap-3 border-t border-muted py-2 text-sm"
+                >
+                  <span class="w-7 font-numbers text-[13px] text-muted">{{
+                    day(c.date)
+                  }}</span>
+                  <span class="min-w-0 flex-1 truncate">
+                    {{ c.sub.service }}
+                    <span v-if="isInTrial(c.sub)" class="text-xs text-warning">
+                      {{ $t('dashboard.monthList.trialEnd') }}
+                    </span>
+                    <span
+                      v-else-if="isShared(c.sub)"
+                      class="text-xs text-muted"
+                    >
+                      {{ $t('dashboard.monthList.yourShare') }}
+                    </span>
+                  </span>
+                  <span class="font-numbers">{{
+                    money(c.amount, c.sub.currency)
+                  }}</span>
+                </div>
+                <p
+                  v-if="!charges.length"
+                  class="border-t border-muted py-3 text-sm text-muted"
+                >
+                  {{ $t('dashboard.monthList.empty') }}
+                </p>
+                <div
+                  class="flex justify-between border-t border-accented pt-2.5 font-semibold"
+                >
+                  <span>{{ $t('dashboard.monthList.total') }}</span>
+                  <span class="font-numbers text-primary">{{
+                    money(total)
+                  }}</span>
+                </div>
+              </section>
+            </div>
+          </Transition>
+        </div>
+
+        <!-- Category split + things to check -->
+        <div class="flex flex-wrap items-start gap-5">
+          <DashboardCategoryBreakdown
+            :subscriptions="activeSubs"
+            class="min-w-0 flex-[1_1_22rem]"
+          />
+          <DashboardToCheck
+            :subscriptions="subs"
+            class="min-w-0 flex-[1_1_22rem]"
+            @refresh="refresh"
+          />
+        </div>
+      </div>
+    </template>
+  </UDashboardPanel>
 </template>
 
 <style scoped>
