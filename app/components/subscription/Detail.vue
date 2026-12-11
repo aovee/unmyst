@@ -8,7 +8,9 @@ const emit = defineEmits<{ changed: []; deleted: []; close: [] }>()
 const locale = useLocale()
 const { t } = useI18n()
 
-const { data, error, status } = await useFetch<{
+// Not awaited: an awaited fetch suspends the component until the data is
+// there, so the loader below would never render when a row is opened.
+const { data, error, status } = useFetch<{
   subscription: Subscription
   history: PriceHistory[]
 }>(() => `/api/subscriptions/${props.id}`, {
