@@ -2,17 +2,13 @@
 import { startOfDay } from 'date-fns'
 import type { Subscription, PriceHistory } from '~~/server/db/schema'
 
-// Rendered in the table's expanded row, which already shows the service,
-// logo and status: no identity header here.
 const props = defineProps<{ id: string; closable?: boolean }>()
 const emit = defineEmits<{ changed: []; deleted: []; close: [] }>()
 
 const locale = useLocale()
 const { t } = useI18n()
-const toast = useToast()
-const localePath = useLocalePath()
 
-const { data, refresh, error, status } = await useFetch<{
+const { data, error, status } = await useFetch<{
   subscription: Subscription
   history: PriceHistory[]
 }>(() => `/api/subscriptions/${props.id}`, {
@@ -119,33 +115,6 @@ const totalPersonal = computed(() =>
       )
     : 0
 )
-
-// Lifecycle / delete wiring (editing has its own page).
-const pauseOpen = ref(false)
-const cancelOpen = ref(false)
-const deleteOpen = ref(false)
-const deleting = ref(false)
-const { resume, reactivate } = useSubscriptionLifecycle()
-
-async function afterChange() {
-  await refresh()
-  emit('changed')
-}
-
-async function confirmDelete() {
-  if (!sub.value) return
-  deleting.value = true
-  try {
-    await $fetch(`/api/subscriptions/${sub.value.id}`, { method: 'DELETE' })
-    toast.add({ title: t('subscription.delete.success'), color: 'success' })
-    deleteOpen.value = false
-    emit('deleted')
-  } catch {
-    toast.add({ title: t('subscription.delete.error'), color: 'error' })
-  } finally {
-    deleting.value = false
-  }
-}
 </script>
 
 <template>
@@ -157,85 +126,19 @@ async function confirmDelete() {
     v-else-if="!sub && status === 'pending'"
     class="py-8 text-center text-muted"
   >
-    <UIcon name="i-lucide-loader-circle" class="size-5 animate-spin" />
+    <UIcon name="i-lucide-loader" class="size-5 animate-spin" />
   </div>
 
   <div
     v-else-if="sub"
-    class="flex cursor-auto flex-col gap-6 px-2 pt-3 pb-5 whitespace-normal text-default"
+    class="flex cursor-auto flex-col gap-6 pt-3 pb-5 whitespace-normal text-default"
   >
-    <!-- Actions -->
-    <!-- <div class="flex flex-wrap items-center justify-end gap-3">
-      <div class="flex flex-wrap items-center gap-2">
-        <UButton
-          color="neutral"
-          variant="outline"
-          size="sm"
-          icon="i-lucide-pencil"
-          :label="$t('common.edit')"
-          :to="localePath(`/dashboard/subscriptions/${sub.id}`)"
-        />
-        <UButton
-          v-if="sub.status === 'active'"
-          color="neutral"
-          variant="outline"
-          size="sm"
-          icon="i-lucide-pause"
-          :label="$t('subscription.pause.action')"
-          @click="pauseOpen = true"
-        />
-        <UButton
-          v-else-if="sub.status === 'paused'"
-          color="neutral"
-          variant="outline"
-          size="sm"
-          icon="i-lucide-play"
-          :label="$t('subscription.resume.action')"
-          @click="onResume"
-        />
-        <UButton
-          v-else
-          color="neutral"
-          variant="outline"
-          size="sm"
-          icon="i-lucide-rotate-ccw"
-          :label="$t('subscription.reactivate.action')"
-          @click="onReactivate"
-        />
-        <UButton
-          v-if="sub.status !== 'canceled'"
-          color="error"
-          variant="outline"
-          size="sm"
-          icon="i-lucide-circle-x"
-          :label="$t('subscription.cancel.action')"
-          @click="cancelOpen = true"
-        />
-        <UButton
-          color="error"
-          variant="ghost"
-          size="sm"
-          icon="i-lucide-trash-2"
-          :label="$t('common.delete')"
-          @click="deleteOpen = true"
-        />
-        <UButton
-          v-if="closable"
-          icon="i-lucide-x"
-          color="neutral"
-          variant="ghost"
-          size="sm"
-          square
-          :aria-label="$t('subscription.detail.close')"
-          @click="emit('close')"
-        />
-      </div>
-    </div> -->
-
     <!-- Body: one column on phones, side by side as room allows -->
-    <div class="grid gap-x-10 gap-y-6 md:grid-cols-2 xl:grid-cols-3">
+    <div class="grid gap-x-10 gap-y-6 grid-cols-3">
       <section class="flex flex-col">
-        <h3 class="mb-1 text-xs font-medium uppercase tracking-wide text-muted">
+        <h3
+          class="mb-1 text-xs font-medium uppercase tracking-wide text-primary"
+        >
           {{ $t('subscription.detail.overview') }}
         </h3>
         <dl class="flex flex-col text-sm">
@@ -253,7 +156,9 @@ async function confirmDelete() {
       </section>
 
       <section class="flex flex-col">
-        <h3 class="mb-1 text-xs font-medium uppercase tracking-wide text-muted">
+        <h3
+          class="mb-1 text-xs font-medium uppercase tracking-wide text-primary"
+        >
           {{ $t('subscription.history.title') }}
         </h3>
         <ol v-if="prices.length > 1" class="flex flex-col text-sm">
@@ -279,7 +184,9 @@ async function confirmDelete() {
       </section>
 
       <section v-if="upcoming.length" class="flex flex-col">
-        <h3 class="mb-1 text-xs font-medium uppercase tracking-wide text-muted">
+        <h3
+          class="mb-1 text-xs font-medium uppercase tracking-wide text-primary"
+        >
           {{ $t('subscription.detail.upcoming') }}
         </h3>
         <div
@@ -297,36 +204,5 @@ async function confirmDelete() {
         </div>
       </section>
     </div>
-
-    <SubscriptionPauseDialog
-      v-model:open="pauseOpen"
-      :subscription="sub"
-      @saved="afterChange"
-    />
-    <SubscriptionCancelDialog
-      v-model:open="cancelOpen"
-      :subscription="sub"
-      @saved="afterChange"
-    />
-    <UModal
-      v-model:open="deleteOpen"
-      :title="$t('subscription.delete.title')"
-      :description="$t('subscription.delete.description')"
-    >
-      <template #footer>
-        <div class="flex w-full justify-end gap-2">
-          <UButton
-            color="neutral"
-            variant="outline"
-            @click="deleteOpen = false"
-          >
-            {{ $t('common.cancel') }}
-          </UButton>
-          <UButton color="error" :loading="deleting" @click="confirmDelete">
-            {{ $t('common.delete') }}
-          </UButton>
-        </div>
-      </template>
-    </UModal>
   </div>
 </template>

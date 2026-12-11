@@ -248,15 +248,10 @@ function getRowItems(row: Row<Subscription>) {
   const status = row.original.status
   const ui = {
     item: 'items-center text-xs',
-    itemLabel: 'text-xs',
-    itemLeadingIcon: 'size-3'
+    itemLabel: 'text-sm',
+    itemLeadingIcon: 'size-4'
   }
   return [
-    {
-      ui,
-      type: 'label',
-      label: 'Actions'
-    },
     {
       ui,
       label: $t('common.edit'),
@@ -290,7 +285,8 @@ function getRowItems(row: Row<Subscription>) {
     {
       ui: {
         ...ui,
-        itemLeadingIcon: 'size-3 text-error'
+        itemLabel: 'text-error text-sm',
+        itemLeadingIcon: 'size-4 text-error'
       },
       label: $t('common.delete'),
       icon: 'i-lucide-trash-2',
