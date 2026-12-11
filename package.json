@@ -14,8 +14,8 @@
     "fmt:check": "oxfmt --check"
   },
   "dependencies": {
-    "@iconify-json/lucide": "^1.2.164",
-    "@iconify-json/simple-icons": "^1.2.105",
+    "@iconify-json/lucide": "^1.2.165",
+    "@iconify-json/simple-icons": "^1.2.106",
     "@internationalized/date": "^3.12.3",
     "@libsql/client": "^0.18.0",
     "@nuxt/ui": "^4.13.1",
@@ -44,11 +44,11 @@
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
-    "oxfmt": "^0.81.0",
-    "oxlint": "^1.96.0",
+    "oxfmt": "^0.82.0",
+    "oxlint": "^1.97.0",
     "oxlint-tsgolint": "^7.0.2009",
     "typescript": "^6.0.3",
-    "vue-tsc": "^3.4.0"
+    "vue-tsc": "^3.4.1"
   },
   "packageManager": "pnpm@12.28.0"
 }
