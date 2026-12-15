@@ -18,7 +18,7 @@
     "@iconify-json/simple-icons": "^1.2.106",
     "@internationalized/date": "^3.12.3",
     "@libsql/client": "^0.18.0",
-    "@nuxt/ui": "^4.13.1",
+    "@nuxt/ui": "^4.13.2",
     "@nuxthub/core": "0.10.15",
     "@nuxtjs/i18n": "10.8.0",
     "@tanstack/table-core": "^8.21.3",
@@ -43,7 +43,7 @@
     "zod": "^4.4.3"
   },
   "devDependencies": {
-    "@types/node": "^26.6.11",
+    "@types/node": "^26.6.12",
     "oxfmt": "^0.82.0",
     "oxlint": "^1.97.0",
     "oxlint-tsgolint": "^7.0.2009",
