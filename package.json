@@ -14,8 +14,8 @@
     "fmt:check": "oxfmt --check"
   },
   "dependencies": {
-    "@iconify-json/lucide": "^1.2.165",
-    "@iconify-json/simple-icons": "^1.2.106",
+    "@iconify-json/lucide": "^1.2.166",
+    "@iconify-json/simple-icons": "^1.2.107",
     "@internationalized/date": "^3.12.3",
     "@libsql/client": "^0.18.0",
     "@nuxt/ui": "^4.13.2",
