@@ -32,7 +32,7 @@ export default defineNuxtConfig({
     },
     public: {
       siteUrl: 'https://unmyst.app',
-      logoDevToken: 'pk_ZNuSO5CdRsiAmSPcnOX8rA'
+      logoDevToken: process.env.NUXT_PUBLIC_LOGO_DEV_TOKEN
     },
     session: {
       name: process.env.SESSION_COOKIE_NAME || 'unmyst_session',
