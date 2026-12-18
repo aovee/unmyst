@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { h, resolveComponent } from 'vue'
 import type { Subscription } from '~~/server/db/schema'
-import type { TableColumn, TableRow } from '@nuxt/ui'
+import type { DropdownMenuItem, TableColumn, TableRow } from '@nuxt/ui'
 import type { TableMeta, Row } from '@tanstack/table-core'
 
 const props = defineProps<{
@@ -11,6 +11,7 @@ const props = defineProps<{
 const emit = defineEmits<{
   (e: 'pause', id: string): void
   (e: 'changed'): void
+  (e: 'cancel', id: string): void
   (e: 'delete', id: string): void
 }>()
 
@@ -103,11 +104,15 @@ function status(s: Subscription): {
   }
 }
 
+interface SubscriptionRow {
+  row: Row<Subscription>
+}
+
 const columns: TableColumn<Subscription>[] = [
   {
     accessorKey: 'service',
     header: $t('subscription.table.service'),
-    cell: ({ row }) => {
+    cell: ({ row }: SubscriptionRow) => {
       return h(
         'div',
         {
@@ -139,14 +144,14 @@ const columns: TableColumn<Subscription>[] = [
   {
     accessorKey: 'category',
     header: $t('subscriptions.table.category'),
-    cell: ({ row }) => {
+    cell: ({ row }: SubscriptionRow) => {
       return h('span', { class: 'text-toned' }, row.original.category ?? '—')
     }
   },
   {
     accessorKey: 'amount',
     header: $t('subscriptions.table.amount'),
-    cell: ({ row }) => {
+    cell: ({ row }: SubscriptionRow) => {
       return h(
         'span',
         { class: 'font-numbers text-right' },
@@ -157,14 +162,14 @@ const columns: TableColumn<Subscription>[] = [
   {
     accessorKey: 'cycle',
     header: $t('subscriptions.table.cycle'),
-    cell: ({ row }) => {
+    cell: ({ row }: SubscriptionRow) => {
       return h('span', { class: 'text-toned' }, cycleLabel(row.original))
     }
   },
   {
     accessorKey: 'perMonth',
     header: $t('subscription.table.perMonth'),
-    cell: ({ row }) => {
+    cell: ({ row }: SubscriptionRow) => {
       const isLevelled = levelled(row.original) > 0
 
       return h(
@@ -182,12 +187,12 @@ const columns: TableColumn<Subscription>[] = [
   {
     accessorKey: 'renews',
     header: $t('subscription.table.renews'),
-    cell: ({ row }) => nextLabel(row.original)
+    cell: ({ row }: SubscriptionRow) => nextLabel(row.original)
   },
   {
     accessorKey: 'status',
     header: $t('subscriptions.filterStatus'),
-    cell: ({ row }) => {
+    cell: ({ row }: SubscriptionRow) => {
       const s = status(row.original)
 
       return h(UBadge, {
@@ -204,7 +209,7 @@ const columns: TableColumn<Subscription>[] = [
         td: 'text-right'
       }
     },
-    cell: ({ row }) => {
+    cell: ({ row }: SubscriptionRow) => {
       return h(
         UDropdownMenu,
         {
@@ -240,6 +245,9 @@ async function onReactivate(id: string) {
   await reactivate(id)
   emit('changed')
 }
+async function onCancel(id: string) {
+  emit('cancel', id)
+}
 async function onDelete(id: string) {
   emit('delete', id)
 }
@@ -251,7 +259,8 @@ function getRowItems(row: Row<Subscription>) {
     itemLabel: 'text-sm',
     itemLeadingIcon: 'size-4'
   }
-  return [
+
+  const items: DropdownMenuItem[] = [
     {
       ui,
       label: $t('common.edit'),
@@ -272,6 +281,7 @@ function getRowItems(row: Row<Subscription>) {
           : status === 'paused'
             ? 'i-lucide-play'
             : 'i-lucide-rotate-ccw',
+      color: status === 'canceled' ? 'primary' : 'neutral',
       onSelect: () => {
         if (status === 'active') {
           onPause(row.original.id)
@@ -281,20 +291,32 @@ function getRowItems(row: Row<Subscription>) {
           onReactivate(row.original.id)
         }
       }
-    },
-    {
-      ui: {
-        ...ui,
-        itemLabel: 'text-error text-sm',
-        itemLeadingIcon: 'size-4 text-error'
-      },
-      label: $t('common.delete'),
-      icon: 'i-lucide-trash-2',
-      onSelect: () => {
-        onDelete(row.original.id)
-      }
     }
   ]
+
+  if (status !== 'canceled') {
+    items.push({
+      ui,
+      color: 'warning',
+      label: $t('common.cancel'),
+      icon: 'i-lucide-x',
+      onSelect: () => {
+        onCancel(row.original.id)
+      }
+    })
+  }
+
+  items.push({
+    ui,
+    color: 'error',
+    label: $t('common.delete'),
+    icon: 'i-lucide-trash-2',
+    onSelect: () => {
+      onDelete(row.original.id)
+    }
+  })
+
+  return items
 }
 
 const meta: TableMeta<Subscription> = {
