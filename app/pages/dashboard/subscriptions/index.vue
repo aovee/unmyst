@@ -67,6 +67,13 @@ async function onPause(id: string) {
   pauseOpen.value = true
 }
 
+const cancelOpen = ref(false)
+const cancelSub = ref<Subscription | null>(null)
+async function onCancel(id: string) {
+  cancelSub.value = subs.value.find((s: Subscription) => s.id === id) ?? null
+  cancelOpen.value = true
+}
+
 const deleteOpen = ref(false)
 const deleteSub = ref<Subscription | null>(null)
 async function onDelete(id: string) {
@@ -168,6 +175,7 @@ async function onDeleted() {
       <SubscriptionTable
         :subscriptions="filtered"
         @pause="onPause"
+        @cancel="onCancel"
         @changed="refresh"
         @delete="onDelete"
       >
@@ -189,6 +197,13 @@ async function onDeleted() {
         v-if="pauseSub"
         v-model:open="pauseOpen"
         :subscription="pauseSub"
+        @saved="refresh"
+      />
+
+      <SubscriptionCancelDialog
+        v-if="cancelSub"
+        v-model:open="cancelOpen"
+        :subscription="cancelSub"
         @saved="refresh"
       />
 
