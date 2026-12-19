@@ -14,12 +14,12 @@
     "fmt:check": "oxfmt --check"
   },
   "dependencies": {
-    "@iconify-json/lucide": "^1.2.166",
+    "@iconify-json/lucide": "^1.2.167",
     "@iconify-json/simple-icons": "^1.2.107",
     "@internationalized/date": "^3.12.3",
     "@libsql/client": "^0.18.0",
     "@nuxt/ui": "^4.13.2",
-    "@nuxthub/core": "0.10.15",
+    "@nuxthub/core": "0.10.16",
     "@nuxtjs/i18n": "10.8.0",
     "@tanstack/table-core": "^8.21.3",
     "@unovis/ts": "^1.8.1",
@@ -33,7 +33,7 @@
     "drizzle-kit": "^0.31.10",
     "drizzle-orm": "^0.45.2",
     "nuxt": "^4.7.1",
-    "nuxt-auth-utils": "0.6.4",
+    "nuxt-auth-utils": "0.6.5",
     "nuxt-charts": "^3.4.0",
     "nuxt-email-renderer": "^2.11.0",
     "postgres": "^3.4.11",
@@ -44,11 +44,11 @@
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
-    "oxfmt": "^0.82.0",
-    "oxlint": "^1.97.0",
+    "oxfmt": "^0.83.0",
+    "oxlint": "^1.98.0",
     "oxlint-tsgolint": "^7.0.2009",
     "typescript": "^6.0.3",
-    "vue-tsc": "^3.4.1"
+    "vue-tsc": "^3.4.2"
   },
   "packageManager": "pnpm@12.28.0"
 }
