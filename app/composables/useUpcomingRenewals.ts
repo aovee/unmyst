@@ -33,31 +33,29 @@ export function useUpcomingRenewals(
   // Next real charge for every sub, soonest-first, past events removed.
   const all = computed<UpcomingRenewal[]>(() => {
     const today = new Date()
-    return (
-      toValue(subscriptions)
-        // Paused and canceled plans have no upcoming charge.
-        .filter((sub) => isBillingActive(sub, today))
-        .map((sub) => {
-          const trialEnd = isInTrial(sub) ? trialEndDate(sub)! : null
-          const date =
-            trialEnd ??
-            computeNextRenewal(
-              new Date(sub.anchorDate),
-              sub.cycle,
-              sub.intervalCount,
-              today
-            )
-          return {
-            sub,
-            date,
-            inDays: differenceInCalendarDays(date, today),
-            amount: personalAmount(sub),
-            isTrialEnd: trialEnd !== null
-          }
-        })
-        .filter((r) => r.inDays >= 0)
-        .sort((a, b) => a.date.getTime() - b.date.getTime())
-    )
+    return toValue(subscriptions)
+      // Paused and canceled plans have no upcoming charge.
+      .filter((sub) => isBillingActive(sub, today))
+      .map((sub) => {
+        const trialEnd = isInTrial(sub) ? trialEndDate(sub)! : null
+        const date =
+          trialEnd ??
+          computeNextRenewal(
+            new Date(sub.anchorDate),
+            sub.cycle,
+            sub.intervalCount,
+            today
+          )
+        return {
+          sub,
+          date,
+          inDays: differenceInCalendarDays(date, today),
+          amount: personalAmount(sub),
+          isTrialEnd: trialEnd !== null
+        }
+      })
+      .filter((r) => r.inDays >= 0)
+      .sort((a, b) => a.date.getTime() - b.date.getTime())
   })
 
   // Constrained to the window when one is provided.
